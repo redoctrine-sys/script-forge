@@ -1,6 +1,8 @@
 # Sintesis Gabungan Skill Naskah — Rancangan Router Kasus
 
 **Status: DOKUMEN USULAN (2026-12-01). Bukan skill live. Tidak ada skill yang diubah oleh dokumen ini.**
+
+> Catatan v2.0.0: sebagian rancangan ini diwujudkan di SKILL.md v2 (sumbu jenis dan mode tutur, protokol riset, naskah bersih TTS). Rujukan ke `stickman-by-richy`, "skill sumber", dan kode L/F di dokumen ini bersifat historis; SKILL.md v2 tidak bergantung padanya. Router penuh (Q0–Q6, J1–J5) tetap usulan.
 Kelanjutan dari `sintesis-skill-naskah-creator-20261201.md` (peta kategori + catatan review validitas).
 
 **Koreksi arah user (2026-12-01):** hasil akhir yang diminta bukan paket pasang yang dipilih sekali, melainkan **satu skill pengarahan (router)**: skill membaca jenis kasus yang datang, lalu mengarahkan pekerjaan ke jalur yang sesuai — dokumenter ke jalur dokumenter, drama ke jalur drama, naskah film ke jalur film, dan seterusnya. Pilihan terjadi **per kasus, otomatis, di dalam skill** — bukan per instalasi.

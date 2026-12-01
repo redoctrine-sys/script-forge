@@ -1,387 +1,294 @@
 ---
 name: pembentuk-naskah
-description: Membentuk naskah produksi dari lembar fakta — untuk dokumenter (termasuk dokumenter panjang gaya Fern), narasi video, dan format stickman. Berdiri sendiri: masukannya lembar fakta terverifikasi, keluarannya dokumen naskah terkunci (header register/diksi, peta beat, baris narasi/dialog dengan nuansa emosi, niat visual per beat, estimasi durasi) yang siap dipakai skill produksi mana pun (stickman-by-richy, jalur dokumenter clipper, format faceless). Memuat doktrin terkunci: aturan keras fakta, register sebelum diksi, gerbang humanize, emosi campuran dominan/bocor, hook yang tidak bisa ditawar, ritme narasi terukur. Gunakan saat diminta menulis, membentuk, atau memperbaiki naskah dari bahan fakta.
+description: Menulis naskah narasi YouTube (voice-over / TTS, kanal faceless) dalam Bahasa Indonesia atau Inggris, dari riset sampai naskah bersih siap TTS. Memutuskan tiga sumbu di depan — JENIS (fakta, fiksi murni, fiksi berbasis nyata), MODE TUTUR untuk fakta (dokumenter vs dramatis, berbeda secara struktur, bukan cuma gaya bahasa), dan REGISTER (formal, semi-santai, santai) — lalu membangun lembar fakta atau story bible, menulis hook, bab, dan baris, dan mengunci lewat gerbang terukur. Gunakan saat diminta menulis script YouTube, narasi, voice over, dokumenter, storytelling, kisah nyata, cerita horor/fiksi, naskah Shorts, atau memperbaiki/mengubah gaya naskah yang sudah ada.
 ---
 
-# Pembentuk Naskah
+# Pembentuk Naskah (v2.0.0)
 
-Skill ini hanya membentuk **naskah**. Ia tidak memproduksi suara, gambar, atau video — keluaran­nya adalah dokumen naskah terkunci yang menjadi masukan skill produksi (§7).
+Skill ini membentuk **naskah**: dokumen terkunci berisi header keputusan, peta beat, tabel baris, dan **naskah bersih untuk TTS**. Ia tidak memproduksi suara, gambar, atau video — keluarannya menjadi masukan skill produksi (§9). Skill ini **mandiri**: tidak membutuhkan skill atau berkas lain untuk dijalankan; rujukan ke skill lain di §9 bersifat opsional.
 
-Doktrin di §2–§5 diangkat utuh dari tahap naskah `stickman-by-richy` (keputusan terkunci L7, L8, dan L9 di SKILL sumber, `references/naskah.md`, `references/audio.md`, `references/templates.md`) — termasuk gerbang persetujuan user di §5.3. Adaptasi khusus dokumenter ditandai **[dokumenter]** di tempatnya; butir yang diimpor dari doktrin di luar sumber ini (mis. doktrin tempo clipper di §2.6) ditandai asal-usulnya di tempatnya juga. Bila ada pertentangan antara skill ini dan skill sumber, skill sumber yang berlaku dan konfliknya dilaporkan ke user.
+Doktrin dasar (aturan keras fakta, register sebelum diksi, gerbang humanize, emosi campuran dominan/bocor, ritme terukur, gerbang persetujuan user) diwarisi dari v1.0.0, yang asalnya tahap naskah sebuah skill produksi stickman. Penambahan v2: tiga sumbu, prosedur riset, mode tutur yang berbeda struktur, jalur fiksi, etika/kebijakan, anggaran panjang, naskah bersih TTS, dukungan Inggris, dan skrip ukur (`scripts/naskah_cek.py`).
 
-Tiga prinsip yang mengikat seluruh skill:
+Empat prinsip yang mengikat seluruh skill:
 
-1. **Naskah hanya memakai isi lembar fakta.** Tidak ada fakta dari ingatan, karangan, atau "kebenaran puitis".
-2. **Keputusan diambil di depan.** Register, mode genre, dan diksi diputuskan dan dicatat sebelum satu baris pun ditulis.
-3. **Naskah dikunci lewat gerbang.** Naskah belum jadi sebelum lolos seluruh daftar cek §5.
-4. **Verdict user adalah kunci terakhir (L9).** Naskah yang lolos semua cek internal tetap belum terkunci sebelum ditunjukkan ke user dan disetujui (§5.3); penilaian user mengalahkan metrik dan hasil checklist mana pun.
+1. **Bahan menentukan gerbang.** FAKTA hanya memakai isi lembar fakta; FIKSI hanya memakai isi story bible; tidak ada bahan dari ingatan, karangan yang menyamar fakta, atau "kebenaran puitis".
+2. **Keputusan diambil di depan.** Jenis, mode tutur, register, bahasa, dan diksi diputuskan dan dicatat sebelum satu baris pun ditulis.
+3. **Naskah dikunci lewat gerbang.** Belum jadi sebelum lolos §7, termasuk uji kontras mode bila ada dua versi atas fakta yang sama.
+4. **Verdict user adalah kunci terakhir.** Naskah yang lolos semua cek internal tetap belum terkunci sebelum ditunjukkan ke user dan disetujui (§7.4); penilaian user mengalahkan metrik.
 
-## 1. Masukan wajib: lembar fakta (gerbang masuk)
+## 0. Alur kerja (ringkas)
 
-Naskah **tidak mulai** sebelum lembar fakta lolos cek bagian ini — padanan gerbang G1 di skill sumber.
+1. **Intake** — tanya/catat: topik, kanal, bahasa, durasi, jenis, mode, register, tersedia/tidaknya riset (§1).
+2. **Riset → lembar fakta** (FAKTA) atau **story bible** (FIKSI) — §2, `references/lembar-fakta.md`, `references/fiksi.md`.
+3. **Etika & kebijakan** dicek dari bahan (§8, `references/etika-kebijakan.md`).
+4. **Cek panjang vs fakta** (§3.2), lalu **header keputusan** (§1.4).
+5. **Peta beat** → **hook** → **tabel baris** → **naskah bersih TTS** (§4–§6, §10).
+6. **Gerbang** (§7): `python3 scripts/naskah_cek.py lint|ukur|kontras <berkas>`; uji baca-keras; persetujuan user.
 
-### 1.1 Format lembar fakta — `fakta-<slug>.md`
+Untuk Shorts ≤60 dtk dan segmen kecil, pakai jalur ringan §3.3 (lembar fakta 3 kolom, tanpa peta beat bertabel).
 
-```
-# Fakta: <judul>
-| # | Fakta | Sumber 1 | Sumber 2 | Status |
+## 1. Tiga sumbu keputusan (dicatat di header sebelum menulis)
+
+Tiga sumbu **independen**: jenis tidak menentukan register; mode tidak menentukan register. Kombinasi apa pun sah selama gerbang jenisnya dipenuhi. Tambahan sumbu pencatat: **bahasa** (ID atau EN).
+
+### 1.1 Sumbu JENIS — menentukan gerbang bahan
+
+| Jenis | Bahan | Gerbang bahan | Yang boleh | Label wajib |
 |---|---|---|---|---|
-| F1 | <fakta> | [judul, tanggal] | [judul, tanggal] | 2 sumber |
-| F2 | <angka yang bertentangan antar sumber> | ... | ... | kisaran — tulis kualitatif |
-| F3 | <klaim satu sumber> | [judul] | — | SATU SUMBER — hanya dengan rumusan berjarak, atau buang |
-```
+| **FAKTA** | Peristiwa/tokoh nyata | Lembar fakta ≥2 sumber independen per fakta (§2) | Susun ulang urutan, ritme, sensorik umum bertanda | Sumber di deskripsi; "rekonstruksi" bila DRAMATIS |
+| **FIKSI-MURNI** | Karangan penuh | Story bible: aturan dunia, tokoh, kronologi, konsistensi (`references/fiksi.md`) | Dialog, isi batin, narator orang pertama, kejadian rekaan | "Cerita fiksi" di 15 dtk pertama atau deskripsi |
+| **FIKSI-BERBASIS-NYATA** | Karangan yang terinspirasi kejadian nyata ("inspired by") | Story bible + catatan **anonimisasi** (nama, tempat, waktu, ciri diubah) | Seperti fiksi murni, **dengan** pagar pencemaran nama baik | **Disclaimer wajib** di naskah (baris awal) dan di deskripsi; tidak pernah disajikan sebagai benar |
 
-Ditambah, bila relevan:
+Aturan fakta penuh (lembar fakta, dua sumber, tak ada isi batin karangan sebagai fakta, kutipan terdokumentasi saja) berlaku **penuh hanya untuk FAKTA**. FIKSI-BERBASIS-NYATA bukan jalan pintas untuk menyajikan klaim tentang orang nyata tanpa bukti: konten tidak boleh mencemarkan atau dapat dikenali sebagai tuduhan terhadap orang/korban nyata (`references/fiksi.md` §3). Bila yang dimaui adalah cerita tentang orang nyata yang bisa dikenali, itu FAKTA, bukan fiksi.
 
-- **Kondisi lingkungan & properti menurut sumber** (satu-dua baris di bawah tabel).
-- **Data visual (WAJIB untuk tokoh nyata):** gaya/panjang rambut, sisi tubuh setiap luka atau keadaan asimetris, tinggi relatif antar tokoh, pakaian per adegan, lampiran foto arsip. Butir yang tidak disebut sumber boleh diisi sebagai penahan tempat, ditandai **BUKAN FAKTA**, dan dipakai konsisten — tidak pernah naik status menjadi fakta.
+### 1.2 Sumbu MODE TUTUR — hanya untuk FAKTA
 
-### 1.2 Syarat kelengkapan (cek sebelum menulis)
+Dua mode yang **berbeda struktur**, bukan sekadar register. Detail, tabel kontras, dan checklist terukur: `references/mode-tutur.md`.
 
-- [ ] Setiap fakta terverifikasi **minimal 2 sumber independen**, atau ditandai SATU SUMBER.
-- [ ] Angka yang bertentangan antar sumber ditulis sebagai kisaran atau kualitatif — tidak dipilih salah satu diam-diam.
-- [ ] Klaim SATU SUMBER hanya boleh masuk naskah dengan **rumusan berjarak/atribusi** ("menurut …", "disebut-sebut", kualitatif). Kalau tidak bisa dirumuskan begitu, buang.
-- [ ] Fakta tentang video/bahan referensi hanya dari berkasnya sendiri, bukan dari ingatan atau ulasan pihak lain.
-- [ ] Untuk tokoh nyata: bagian data visual ada (atau penahan tempatnya ditandai BUKAN FAKTA).
-
-Satu butir saja gagal → perbaiki lembar fakta dulu. Menulis naskah di atas lembar fakta yang belum lolos = dilarang (§8).
-
-## 2. Keputusan di depan (dicatat di header naskah)
-
-Semua keputusan di bagian ini diambil **sebelum menulis**, dan ditulis di header dokumen naskah (§6). Mengubahnya di tengah penulisan hanya boleh dengan mencatat alasannya di header.
-
-### 2.1 Register — diputuskan SEBELUM diksi
-
-Register adalah tingkat bahasa. Tiga pilihan:
-
-- **santai** — bercerita akrab, kolokial ringan;
-- **formal** — rapi dan sopan, tanpa slang, tetapi tetap lisan dan manusiawi, bukan bahasa siaran pers;
-- **begundalan** — ceplas-ceplos, kasar-jalanan, slang padat, humor mentah.
-
-Register mengikat **seluruh** naskah. Mencampur register tanpa alasan cerita = cacat naskah. Register break yang disengaja: tepat satu, di puncak.
-
-### 2.2 Mode genre / POV — sumbu terpisah dari register
-
-Mode genre (sudut orang) dan register (tingkat bahasa) adalah **dua keputusan berbeda**. Keduanya diputuskan di depan; jangan sampai tertukar.
-
-Mode genre bukan pilihan bebas — kriterianya:
-
-- **Tokoh nyata** (termasuk kisah survival orang nyata) → **biografi orang ketiga**. Orang kedua hanya untuk sapaan/ajakan pembuka.
-- **Tokoh rekaan** → boleh survival imersif orang kedua (kala kini, penanda waktu sebagai engsel babak, satu sistem akuntansi sumber daya yang konsisten matematis).
-- **Biografi / orang ketiga:** suara bercerita akrab; kutipan batin tokoh hanya bila ada di lembar fakta.
-
-### 2.3 Catatan diksi — mengikuti register, ditulis sebelum teks dibuat
-
-- kata ganti (lo/gue, kamu, atau Anda);
-- kepadatan slang — slang hanya bila benar harfiah dan lolos uji suara narator, maksimal 2–3 per video pendek;
-- panjang kalimat khas;
-- kosakata yang dipakai dan yang dihindari.
-
-### 2.4 Format target
-
-Pilih satu dan catat: **dokumenter panjang** (10–20 menit), **dokumenter pendek / segmen** (< ±5 menit), **stickman**, atau **narasi faceless**. Format menentukan struktur §3 dan anggaran kata §2.6.
-
-**[dokumenter]** Mode dokumenter diputuskan per video: **ekspositori** atau **pui­tis** — dicatat di header.
-
-### 2.5 Kunci suara per tokoh — antarmuka, bukan produksi
-
-Skill ini tidak memproduksi suara (§7), tetapi header naskah mencatat antarmukanya:
-
-- **Narator dikunci per seri** (satu narator kontinu untuk seluruh seri; penggantian hanya keputusan user).
-- **Tiap tokoh punya satu sumber suara sendiri** di seluruh seri; antar tokoh dianjurkan berbeda sumber (aturan F5 di skill sumber — produksi dan pengunciannya di lembar suara seri, bukan di sini).
-- Yang dicatat di skill ini: daftar penutur + **nama penanda subtitle** tiap tokoh (§4.5).
-- **Daftar pelafalan per produksi** adalah dokumen turunan naskah ini: disusun dari semua nama, angka, istilah asing, dan token suara di naskah, sebelum TTS pertama, dan diserahkan ke tahap suara (§7). Naskah dan subtitle tetap memakai ejaan benar — ejaan-ucap hanya hidup di daftar itu dan di input TTS.
-
-### 2.6 Tempo dan anggaran kata
-
-- Ritme acuan narasi: **±2,3–2,4 kata/detik**. Terukur untuk narator standar berjalan (Helio): 0,431 dtk/kata = 2,32 kata/dtk. Suara lain: tempo **diukur** dari rekaman nyata (Σ durasi bicara ÷ Σ kata, minimal 20 baris), tidak dipinjam dari suara lain.
-- Estimasi durasi tiap baris = jumlah kata × tempo terukur. Total kata naskah diturunkan dari durasi target: mis. dokumenter 15 menit ≈ 2.070–2.160 kata pada tempo acuan.
-- Jeda dirancang sejak penulisan: jeda antar kalimat ≤ ±1 detik, kecuali hening yang ditandai `[HENING]`. Titik jeda alami dirancang setidaknya tiap ±4 detik bacaan — butir ini **bukan warisan terukur skill sumber**, melainkan impor dari doktrin tempo praktik clipper user; statusnya aturan tempo kerja, bukan angka terukur naskah.
-
-## 3. Struktur
-
-### 3.1 Hook — rumusan terkunci, tidak bisa ditawar
-
-**Hook dalam detik pertama, tidak boleh turun.** Buka dengan sapaan atau ajakan imersif + citra konkret + pukulan kolokial.
-
-- Pola yang disetujui: *"Bayangkan bangun tidur, dan lantai rumahmu sudah jadi kolam. Buat [tokoh] kecil di [kota], itu langganan."*
-- Pembuka eksposisi baku ("Di [kota], rumah [tokoh] kebanjiran lagi.") **DITOLAK**.
-
-Aturan rantai (chaining) hanya mengatur **penempatan** premis/fakta — ia tidak pernah menjadi alasan meratakan bahasa (lihat §3.2).
-
-### 3.2 Logika rantai = penempatan, bukan perataan bahasa
-
-- Setiap fakta menjadi setup, payoff, atau mata rantai sebab-akibat di titik ia muncul.
-- Fakta yatim: pindahkan ke adegannya sendiri, atau buang.
-- Perbaikan berupa bedah kecil — jangan menulis ulang jadi kaku demi kerapian.
-
-### 3.3 Peta beat — wajib sebelum menulis
-
-Satu baris per segmen/bab, diisi sebelum teks baris ditulis:
-
-`Tekanan masuk | Peristiwa (satu) | Harga | Tekanan keluar (harus berubah) | Detail sensorik | Benda subteks | Kait keluar (bukan kalimat tanya)`
-
-Untuk biografi tambahkan dua kolom: `Meteran (nilai bab ini) | Taruhan bab`. Setiap bab harus mengubah nilai meteran **atau** taruhannya; bab yang tidak mengubah keduanya dipotong atau digabung.
-
-**Meteran faktual (biografi):** satu meteran yang berubah lintas cerita (uang/modal, umur, jarak, jumlah kegagalan, …) dipilih dari lembar fakta, disebut ulang setidaknya tiap ±30 detik bacaan (untuk dokumenter panjang: setidaknya sekali per bab), muncul ≥3 kali, dan setiap kemunculannya direncanakan insert visualnya di kolom niat visual (§3.5).
-
-### 3.4 [dokumenter] Dokumenter panjang: pembagian bab
-
-- Durasi 10–20 menit dibagi menjadi **bab-bab ±2–4 menit** (±300–550 kata per bab pada tempo acuan).
-- Setiap bab memuat: engsel waktu di awal ("Hari pertama, …", "Umur sepuluh, …", "Tahun 2007, …" — dari lembar fakta), satu peristiwa utama, satu taruhan atau keputusan nyata tokoh, dan perubahan meteran/taruhan (§3.3).
-- **Jembatan rasa penasaran antar-bab:** kait keluar bab menahan satu hal — ancaman sudah diungkap, yang ditahan adalah kapan/apakah ia jatuh (ironi dramatis mengalahkan penahanan; pengecualian: bila kejutan itu sendiri twist-nya). Kait keluar **bukan** kalimat tanya dan bukan ringkasan bab berikutnya.
-- Penutup memakai meteran dan objek loop yang sama dengan pembuka (§3.6) — bukan ringkasan moral.
-- Sesudah puncak: **beat bantal** (satu kalimat sensorik tanpa informasi plot) dan setidaknya satu **lembah tensi** di antara puncak-puncak.
-
-### 3.5 [dokumenter] Narasi memimpin, visual mengikuti (gaya Fern)
-
-- Setiap beat narasi dipasangkan dengan **niat visualnya** dalam kolom rencana visual (§6): jenis materi (footage arsip / foto arsip / peta / kartu teks / gambar hasil generate / insert grafis), gerak yang direncanakan (pan/zoom pelan, parallax ringan, hard cut), dan perkiraan durasi visual.
-- Larangan narasi mengulang gambar dan aturan kilas balik visual berlaku penuh di sini — keduanya aturan umum lintas format, dirumuskan di §3.9.
-- Satu grafis peta skematik per rute/perpindahan besar lebih bernilai daripada deskripsi verbal arah.
-
-### 3.6 Setup → payoff dan objek loop
-
-- Tabel setup → payoff **wajib**: setiap payoff (termasuk nasihat, objek loop, angka akhir) menunjuk baris setup-nya. Payoff tanpa setup = cacat.
-- **Objek berulang = meteran cerita.** Satu objek atau angka boleh kembali di akhir sebagai loop penutup, asal setup-nya jelas di tengah. Objek loop harus direncanakan terlihat di frame payoff (catat di niat visual).
-- **Kalimat penutup harus bisa dikutip** dan mengunci loop ke objek pembuka.
-
-### 3.7 Teknik suasana yang boleh dipakai (pilih, catat di peta beat)
-
-Ironi dramatis · beat bantal · lembah tensi · urutan teror → horor → jijik (yang tak terlihat dulu) · subteks tiga lapis (yang dikatakan / ditahan / tak terucapkan) · suara dulu (bunyi ditulis ke naskah; sumbernya boleh ditunda pengungkapannya) · klimaks di luar panggung · engsel waktu (baru saja → sedang → akan terjadi) · jejak lingkungan menggantikan peristiwa · callback rekontekstualisasi · memadatkan lalu melompat · masuk telat, keluar cepat (tiap adegan membalik satu nilai +/−) · fakta kunci yang diisolasi (beri ruang sendiri) · mini-payoff + konteks tepat waktu · kalimat putaran (fakta dunia → kalimat pendek yang menerapkannya ke tokoh) · penutup paralel tanpa resolusi atau fakta polos yang menggantung.
-
-**DITOLAK:** fabrikasi demi "kebenaran puitis" — bertabrakan dengan aturan keras fakta (§8 butir 1).
-
-**Audit suasana generik:** bila suasana naskah bisa diganti "kabut + cahaya lembut + ruangan sunyi" tanpa kehilangan apa-apa, naskahnya belum spesifik.
-
-### 3.8 Adaptasi mesin survival untuk biografi (diangkat utuh dari `naskah.md` §8 di skill sumber — tunduk penuh pada aturan keras fakta)
-
-Mesin survival (orang kedua, meteran yang memburuk, engsel waktu, dilema, penutup paralel) membuat narasi terasa mendesak. Untuk biografi, mesin itu boleh dipinjam **hanya** dengan bahan dari lembar fakta. Bila lembar fakta tidak memuat bahannya, butir itu dilewati — jangan dikarang.
-
-| Mesin survival | Adaptasi biografi | Syarat fakta |
+| | **DOKUMENTER** | **DRAMATIS** |
 |---|---|---|
-| Meteran sumber daya yang memburuk (kayu 6→3→1, suhu −20→−26) | **Satu meteran faktual** yang berubah lintas bab: uang/modal, umur, jumlah pelanggan, jarak, jumlah kegagalan. Disebut ulang tiap ±30 dtk dan **divisualkan sebagai insert** | angka dari lembar fakta; kisaran → kualitatif |
-| Engsel waktu "Hari pertama, …" | **Engsel tahun/usia:** "Umur sepuluh, …", "Tahun 2007, …" di awal bab | tahun/usia terverifikasi |
-| Kala kini, ancaman belum selesai | Kala kini untuk adegan (penanda waktu tetap jelas); taruhan bab ditulis sebagai yang sedang dipertaruhkan | taruhan harus tercatat di sumber |
-| Dilema dua pilihan buruk | **Keputusan nyata** tokoh di titik balik, dua cabang dan harganya masing-masing satu kalimat | keputusan dan alternatifnya tercatat di sumber; motif batin hanya bila dikutip sumber |
-| Akuntansi tubuh (harga fisik dalam angka) | **Harga yang terukur:** utang, jam kerja, jarak tempuh, yang dikorbankan | angka dari sumber |
-| Sudut orang kedua ("lo") | Default biografi tetap **orang ketiga**. Orang kedua hanya untuk ajakan imersif pembuka ("Bayangkan…") atau pengandaian umum, TIDAK untuk menyatakan apa yang tokoh nyata rasakan/pikirkan | aturan fakta: tidak ada pengalaman batin karangan |
-| Penutup paralel tiga baris tanpa resolusi | Penutup paralel yang memakai **meteran dan objek loop yang sama** (mis. "Dulu… / Sekarang… / Dan [objek] itu masih…") | setiap baris faktual |
-| Beat hening + room tone | Sama | — |
+| Hook | Pertanyaan / taruhan (pernyataan fakta tajam) | **Cold open**: adegan puncak in medias res, lalu putar balik |
+| Urutan | Kronologis **dengan konteks**; bab per tema/waktu | Adegan demi adegan; sesudah cold open → mundur → maju |
+| Kala | Lampau (kini hanya untuk bingkai) | Kini untuk adegan rekonstruksi |
+| Eksposisi | Berhenti dan menjelaskan mekanisme/sebab | Minimal, dijahit ke dalam adegan |
+| Sumber | **Atribusi dalam kalimat** (padat) | Di label layar + deskripsi; dalam kalimat hanya untuk isi batin/klaim rawan |
+| Kutipan | Dibaca narator dengan atribusi | Dirender sebagai **dialog** bertanda penutur (kutipan terdokumentasi saja) |
+| Pov | Narator analis, jarak | Orang ketiga dekat pada tokoh (kamera di bahunya) |
+| Akhir bab | Jembatan: taruhan/pertanyaan bab berikut | **Cliffhanger** tiap bab |
+| Sensorik | Secukupnya | Inti penulisan adegan |
 
-Cek tambahan khusus biografi:
+**Dramatisasi bertanda (DRAMATIS saja, tokoh nyata).** Hanya tiga lapis yang boleh, semuanya diberi tag `rekon` di kolom catatan dan dihitung — lapis 1–2 (tak bersumber) **maks 15% baris**; lapis 3 bersumber, tiap barisnya menunjuk ID fakta dan memakai frasa kepemilikan:
+1. **Lingkungan plausibel** — cuaca, cahaya, bunyi, tekstur yang konsisten dengan sumber (musim hujan → hujan di dedaunan). Bukan fakta baru tentang orang.
+2. **Tindakan kecil konsisten sumber** — gerak yang mengikuti keadaan terdokumentasi (terikat di kursi → "tangannya meraba sabuk"). Tidak menambah keputusan, kata, atau akibat.
+3. **Keadaan batin hanya dari catatan tokoh itu sendiri** (memoar/wawancara), dirumuskan sebagai miliknya: "Ia kelak menulis bahwa…", "Menurut penuturannya, …". Tidak dikarang, tidak diraba.
 
-- [ ] Satu meteran faktual dipilih, muncul ≥3 kali, setiap kemunculan punya insert visual.
-- [ ] Setiap bab punya engsel waktu dan satu taruhan/keputusan dari lembar fakta.
-- [ ] Tidak ada kalimat orang kedua yang menyatakan isi batin tokoh nyata.
-- [ ] Penutup memakai meteran/objek loop, bukan ringkasan moral.
+**Dilarang:** dialog karangan; isi batin sebagai fakta; motif/niat yang tak tercatat; tokoh sampingan bernama baru; waktu, warna, merek, nomor kursi yang tak ada di lembar fakta; adegan yang bisa dituduh menyalahkan pihak nyata. Label wajib: kartu layar **"Rekonstruksi dramatis berdasarkan kesaksian dan sumber yang tercantum"** di awal setelah cold open + kalimat yang sama di deskripsi.
 
-*Catatan genre (dari sumber):* ketegangan fiksi survival tidak bisa ditiru penuh oleh biografi tanpa melanggar aturan fakta. Itu batas yang disengaja — bila produksi mengejar rasa survival penuh, pilih cerita yang memang survival/imersif.
+### 1.3 Sumbu REGISTER — tingkat bahasa
 
-### 3.9 Aturan umum lintas format: narasi dan gambar
+ID: **formal · semi-santai · santai**. EN: **formal · conversational · casual**. Tiap register membawa kata ganti, kepadatan slang, target panjang kalimat, pola hook, dan contoh baris — profil lengkap di `references/profil-register.md` (angka tak terukur ditandai **[T]**). Register mengikat **seluruh** naskah; register break yang disengaja tepat satu (puncak) atau nol. "Begundalan" (ceplas-ceplos) dipindah ke lampiran profil-register: **tidak** dipakai untuk tragedi nyata atau korban.
 
-Dua aturan berikut berlaku untuk **semua format** (dokumenter, stickman, faceless), bukan khusus dokumenter — di dokumenter keduanya bekerja lewat kolom niat visual (§3.5), di format lain lewat scene plan.
+Register diputuskan **sebelum** diksi, dan tidak menentukan jenis atau mode: DOKUMENTER santai dan DRAMATIS formal sama-sama sah.
 
-- **Larangan narasi yang mengulang gambar:** narasi hanya memasok yang tidak bisa ditunjukkan gambar — tanggal, sebab, angka, konsekuensi, taruhan. Kalimat yang mendeskripsikan apa yang sudah terlihat di layar = cacat.
-- **Kilas balik visual:** kilas balik visual hanya bila barisnya menuntut lokasi/masa yang tidak bisa dibawa narasi. Timbang biayanya dulu — lokasi baru + varian usia tokoh + kemungkinan sheet tokoh baru — terhadap alternatif murah: satu baris narasi di atas gambar/close-up masa kini. **Default untuk segmen pendek (< ±60 dtk) dan video ≤5 menit: tanpa kilas balik visual.** Kilas balik yang dipakai dicatat alasannya di peta beat.
-
-## 4. Penulisan baris
-
-### 4.1 Mesin kalimat
-
-1. **Satu ide per kalimat,** dalam rantai sebab-akibat.
-2. **Ritme mengatur tekanan.** Kalimat memendek saat tekanan naik — di segmen menekan, rata-rata panjang kalimat paruh kedua < paruh pertama. Penerapan penuh teknik ritme menambah **±20–35% kata** — hitung biayanya di peta beat (§3.3) dan anggaran kata (§2.6).
-3. **Fragmen pendek sebagai pukulan.** Maksimal ±1/3 kalimat per segmen, hanya di segmen puncak. Kalimat pembuka segmen boleh ±16 kata.
-4. **Satu detail sensorik konkret per adegan** (dingin = kulit/napas; takut = suara kecil/jarak; lapar = perut/bau). Mode biografi: sensorik boleh menghidupkan suasana umum, **tidak** boleh menciptakan fakta biografis.
-5. **Subteks benda:** emosi dibawa benda, bukan diumumkan. Sebut benda dan keadaannya secara polos.
-6. **Dilema dua pilihan buruk:** sebut keduanya, beri harga tiap cabang maksimal satu kalimat, pilihan diambil sebagai fragmen pendek.
-7. **Hening yang tertulis:** titik reveal/payoff ditandai `[HENING ±1 dtk]` sejak penulisan.
-8. **Larangan kata penilaian sebagai kesimpulan emosi.** "mahal", "berharga", "menyakitkan", "sakit", dan sejenisnya tidak boleh berdiri sebagai kesimpulan — ganti dengan akibat yang terukur atau terlihat.
-9. **Akuntansi tubuh (mode survival/biografi):** tindakan besar diberi harga fisik/terukur yang ada di lembar fakta (utang, jam kerja, jarak, yang dikorbankan).
-
-Angka rujukan kewajaran (dari video referensi terukur di skill sumber: 45 kalimat, 398 kata, rata-rata 8,8 kata/kalimat, 8 fragmen ≤4 kata) adalah **cek kewajaran, bukan kuota** — penyimpangan cukup diberi alasan tertulis di hasil gerbang §5.
-
-### 4.2 Kutipan terdokumentasi
-
-Kutipan lisan tokoh yang tercatat di sumber dan berbahasa asing **diterjemahkan** ke Bahasa Indonesia dan ditulis sebagai KUTIPAN di naskah (tanda petik, atribusi jelas). Audit fakta mencatat: `terjemahan dari kata terdokumentasi` + teks asli + sumbernya. Terjemahan tidak boleh menambah nada, motif, atau penekanan yang tidak ada di aslinya. Mengarang kutipan = dilarang (§8).
-
-### 4.3 Nuansa per baris dan emosi campuran (F6)
-
-Setiap baris — narasi maupun dialog — membawa catatan nuansa. Catatan permukaan saja **tidak cukup**: yang dibutuhkan pengisi suara adalah apa yang dirasakan penutur di dalam dan keadaan adegan yang membentuk cara bicaranya.
-
-**Emosi campuran: dominan + bocor (F6 — aturan umum penulisan naskah).** Nuansa per baris tidak harus satu emosi. Tulis campuran emosi yang hadir bersamaan pada momen itu, dan tandai:
-
-- **dominan** — yang terdengar di permukaan (menentukan tempo, volume, nada dasar);
-- **bocor** — yang terasa lewat getar, napas, atau tempo; tidak ditampilkan setara.
-
-Format di kolom nuansa/emosi batin: `dominan: <emosi> · bocor: <emosi> (lewat <getar/napas/tempo>)`. Satu emosi saja tetap sah bila momennya memang tunggal; campuran tanpa penanda dominan/bocor = belum lengkap.
-
-*Contoh kanonis:* Maria saat pesawat mau jatuh = sedih + takut jadi satu → `dominan: pasrah-sedih (bicara pelan, menggenggam tangan anaknya) · bocor: takut (getar suara, napas tidak stabil — ia menahan takut agar anaknya tidak ikut panik)`.
-
-Aturan pendamping:
-
-- Permukaan dan batin boleh bertentangan — justru itu yang sering dicari. Tuliskan keduanya.
-- **Tokoh nyata:** emosi batin adalah *tafsir akting* — ditandai demikian, harus konsisten dengan fakta terdokumentasi (Maria bicara tenang → dominan bukan panik), dan tidak pernah pindah ke teks narasi atau subtitle.
-- Nuansa baris dialog harus cocok dengan narasi pengantarnya (narasi menyebut "berbisik pelan:" → permukaan baris itu menepatinya).
-
-**Catatan sutradara per baris (netral-alat).** Catatan untuk setiap baris ditulis dengan kosakata pengarahan tetap: `emosi-batin` (yang dirasakan penutur di dalam) · `suasana` (keadaan adegan yang membentuk cara bicara) · `emosi` (nada permukaan) · `tempo` (lambat / normal / cepat) · `tekanan` (kata yang ditekan, dikutip dari baris) · `jeda` (sebelum/sesudah, dalam detik bila perlu) · `volume` (berbisik / pelan / normal / keras) · `token-suara`. Catatan ini **netral-alat** — tidak memakai sintaks tag milik satu alat; penerjemahannya ke input alat adalah urusan adapter di tahap suara (§7), dan ganti alat tidak mengubah catatan naskah. Untuk dialog, kosakata ini wajib penuh lewat tabel momen dialog (§4.4); untuk baris **narasi**, ia hidup di kolom catatan tabel baris (§6.3) — `emosi-batin` + `suasana` wajib untuk narasi di momen puncak dan dianjurkan untuk semua baris narasi, unsur pengarahan lain (tempo, tekanan, jeda, volume) diisi bila barisnya menuntut penyampaian khusus.
-
-### 4.4 Naskah berdialog — tabel momen dialog
-
-Wajib untuk setiap naskah berdialog. Satu baris tabel = satu baris dialog (= satu berkas suara di tahap produksi). Kolom wajib: penutur (penanda subtitle) · teks persis · **situasi** (apa yang baru saja terjadi) · **emosi batin** (§4.3, termasuk dominan/bocor) · **suasana** · **permukaan** (emosi · tempo · volume · tekanan · jeda) · **token suara** · sumber fakta.
-
-- **Baris dialog pendek:** <10 kata untuk cut cepat; hindari klausa bersarang dan kata yang harus dieja.
-- **Token suara** (Ssst, Hahaha, Hmm, Hiks, desahan, …) ditulis dengan ejaan baku di teks, lalu ditandai di kolom token suara dengan bunyi yang dimaksud (mis. "desis panjang ±0,8 dtk"). Ejaan fonetis hanya muncul di input TTS tahap produksi — tidak pernah di teks naskah atau subtitle.
-- **Arahan panggung tidak masuk teks baris.** *(mendesah)*, [tertawa], \*batuk\* ditulis di kolom catatan, bukan di teks yang dibaca pengisi suara/TTS atau tampil di subtitle.
-- **Emosi yang ditolak diperbaiki di naskah dulu.** Bila user menolak emosi sebuah baris dialog, perbarui redaksi + nuansa baris itu di tabel momen dialog (dalam batas aturan fakta) sebelum generate ulang — menempel tag emosi baru di atas teks yang sama bukan perbaikan.
-
-### 4.5 Penanda penutur subtitle (antarmuka ke tahap subtitle)
-
-- Penanda = **nama singkat di awal kartu** (`ANA: …`): huruf kapital, maks. 6 karakter, satu nama per tokoh, dikunci di header/lembar suara seri.
-- Hanya kartu **dialog** yang diberi penanda; kartu narator tidak.
-- Penanda **dihitung ke batas 42 karakter** dan 2–7 kata per kartu — pecah kartu dialog lebih pendek bila perlu. Kartu lanjutan dari kalimat penutur yang sama tidak mengulang penanda.
-- Penanda hanya hidup di subtitle; tidak pernah masuk teks yang diucapkan/TTS. Di dokumen naskah, penanda ditulis di **kolom penutur**, bukan diketik ke dalam teks baris (mengetiknya menggeser hitungan timing).
-
-### 4.6 [dokumenter] Kartu teks versi tanpa-suara — parafrase hemat
-
-Pelajaran dari pilot dokumenter Juliane (2026-12-01): bila produksi berjalan **tanpa voice**, cerita dibawa kartu teks — dan kartu teks adalah **parafrase hemat dari baris naskah terkunci, bukan salinan barisnya**.
-
-- Satu gagasan per kartu; potong semua kata yang tidak menambah fakta atau rasa.
-- Parafrase tetap tunduk penuh pada aturan keras fakta: memendekkan boleh, menggeser makna tidak.
-- Label konteks boleh tampil sebagai kartu label kapital berjarak (tempat · tanggal · nama tokoh) di luar hitungan kartu isi.
-- Kutipan terdokumentasi (§4.2) boleh tampil utuh sebagai kartu kutipan dengan atribusinya.
-- Setiap kartu teks menunjuk ID baris naskah asalnya, supaya audit fakta tetap bisa berjalan.
-
-## 5. Gerbang kualitas naskah (padanan G2)
-
-Naskah lolos gerbang internal hanya bila **semua** butir berikut lolos — kunci finalnya adalah persetujuan user (§5.3). Hasil gerbang (termasuk alasan deviasi) dicatat di akhir dokumen naskah.
-
-### 5.1 Daftar cek
-
-- [ ] **Header lengkap:** register, mode genre, catatan diksi, format target, mode dokumenter (bila dokumenter), narator + daftar penutur/penanda, meteran (bila biografi).
-- [ ] **Audit fakta per kalimat selesai:** setiap baris punya sumber (kolom sumber menunjuk ID lembar fakta); 0 fakta di luar lembar fakta; klaim satu sumber berumusan berjarak/atribusi; tidak ada klaim totalitas/negasi di luar lembar fakta.
-- [ ] **Hook** memenuhi rumusan §3.1 (bukan pembuka eksposisi datar).
-- [ ] **Register konsisten** di seluruh naskah; register break: 0 atau tepat 1, di puncak.
-- [ ] **Humanize lulus uji baca-keras** (§5.2) untuk register apa pun — formal yang kaku tetap gagal.
-- [ ] **Ritme:** total kata cocok dengan durasi target pada tempo acuan §2.6; rata-rata kata/kalimat 7–11 — atau alasan deviasi tertulis; ≥1 fragmen ≤4 kata per segmen, di pukulan atau penutup; di segmen menekan, rata-rata paruh kedua < paruh pertama.
-- [ ] **Peta beat lengkap** dan setiap segmen/bab mengubah tekanan keluar; bab biografi mengubah meteran atau taruhan.
-- [ ] **Tabel setup → payoff lengkap:** setiap payoff menunjuk baris setup-nya.
-- [ ] **Nuansa terisi untuk semua baris;** 0 kalimat yang menamai emosi sebagai kesimpulan; ≥1 detail sensorik konkret per adegan; titik reveal membawa `[HENING]`.
-- [ ] **Kurva tekanan:** punya ≥1 lembah tensi dan ≥1 beat bantal sesudah puncak.
-- [ ] **Narasi tidak mendeskripsikan yang sudah terlihat di gambar** (§3.9) — berlaku semua format.
-- [ ] **(Berdialog)** Tabel momen dialog lengkap: setiap baris punya emosi batin + suasana; emosi campuran ditandai dominan/bocor; tidak ada catatan permukaan saja; emosi batin tokoh nyata ditandai *tafsir akting* dan tidak bertentangan dengan fakta; token suara ditandai di kolomnya; tidak ada arahan panggung di dalam teks baris.
-- [ ] **(Dokumenter)** Setiap beat punya niat visual; setiap bab punya engsel waktu + jembatan keluar; penutup memakai meteran/objek loop, bukan ringkasan moral.
-- [ ] **Audit suasana generik lolos** (§3.7).
-
-### 5.2 Gerbang humanize (untuk SEMUA register)
-
-- **Uji baca-keras:** naskah dibaca keras-keras; kalimat yang tidak akan diucapkan manusia dengan cara itu ditulis ulang.
-- Bersihkan: kata sambung baku khas teks resmi/AI; kalimat yang seragam panjangnya; pembuka eksposisi datar.
-- Lint kata di bawah ini **ditandai untuk keputusan manusia, bukan auto-gagal**:
-  - kata sambung baku/AI: "merupakan", "dengan demikian", "hal ini menunjukkan", tumpukan "selain itu", "tak hanya itu", "sejatinya";
-  - kata penilaian sebagai kesimpulan: "mahal", "berharga", "menyakitkan", "sakit", "luar biasa", "menginspirasi", "tak ternilai";
-  - klaim totalitas/negasi di luar lembar fakta: "selalu", "tidak pernah", "semua", "satu-satunya", "pertama kali" — wajib cocok dengan lembar fakta.
-
-Perintah cepat:
-
-```
-grep -nE "merupakan|dengan demikian|hal ini menunjukkan|selain itu|mahal|berharga|menyakitkan|\bsakit\b|selalu|tidak pernah|satu-satunya|pertama kali" naskah-<slug>.md
-grep -niE "\b(s+s*t+|ss+h+|(ha){2,}|(hi){2,}|(he){2,}|hiks+|hm{2,}|ehem|huft|fiuh|uhuk)\b|\*[^*]+\*" naskah-<slug>.md
-```
-
-Perintah kedua menandai token suara dan arahan panggung yang terselip di teks baris (§4.4).
-
-### 5.3 Gerbang persetujuan user (padanan G2 — kunci terakhir)
-
-Lolos §5.1–§5.2 belum mengunci naskah. Bahan yang **ditunjukkan ke user**: naskah + header register/diksi + tabel setup → payoff + tabel momen dialog (bila berdialog) + hasil audit fakta + hasil lint. Naskah berstatus **TERKUNCI** hanya dengan **persetujuan yang jelas** dari user.
-
-- **Verdict user mengalahkan metrik (L9).** Bila angka dan penilaian mata user bertentangan, penilaian user berlaku dan tidak dilitigasi ulang dengan angka.
-- Penolakan atau permintaan ubah dari user mengembalikan naskah ke revisi; gerbang §5 dijalankan ulang pada bagian yang berubah.
-- **Maksimal 2 ronde revisi per gerbang.** Bila sesudah 2 ronde masih belum disetujui, berhenti dan beri user pilihan (sederhanakan, potong, ubah rute) — jangan ronde ketiga diam-diam.
-- Sesi tanpa user: kerjakan persiapan sampai gerbang ini, lalu berhenti dan laporkan; naskah berstatus **BELUM**.
-
-## 6. Format keluaran: dokumen naskah
-
-Satu dokumen `naskah-<slug>.md` dengan susunan berikut.
-
-### 6.1 Header (wajib, sebelum isi apa pun)
+### 1.4 Header keputusan (wajib; dicatat sebelum menulis)
 
 ```
 # Naskah: <judul>
-Format target: dokumenter panjang | dokumenter pendek | stickman | faceless
-Durasi target: <menit>  ·  Anggaran kata: <n> (tempo acuan <x> kata/dtk)
-Mode genre: biografi, orang ketiga        Register: santai
-Diksi: kata ganti "kamu" untuk sapaan pembuka, "dia" untuk tokoh; slang ringan maks 2;
-       kalimat 6–12 kata; hindari: "merupakan", "selain itu", kata penilaian sebagai kesimpulan.
-Mode dokumenter: puitis                   (khusus dokumenter)
-Narator (antarmuka, dikunci per seri): <nama/sumber suara>
-Penutur & penanda: MARIA — ibu · JULI — tokoh utama   (bila berdialog)
-Meteran: <meteran faktual>  ·  Kurva tekanan: <nilai awal → … → akhir>   (bila biografi)
-Sumber cerita: fakta-<slug>.md (lolos §1 pada <tanggal>)
+JENIS: FAKTA | FIKSI-MURNI | FIKSI-BERBASIS-NYATA
+MODE TUTUR: DOKUMENTER | DRAMATIS | — (fiksi)      REGISTER: formal | semi-santai | santai   BAHASA: ID | EN
+Format target: shorts | segmen (1–5 mnt) | mid-form (5–10 mnt) | panjang (10–20 mnt)
+Durasi target: <mnt> · Anggaran kata: <n> (tempo <x> kata/dtk [asal tempo]; jeda +<y>%)
+Diksi: kata ganti …; slang …; kalimat …; hindari …
+POV/kala: <mis. orang ketiga jarak, lampau | orang ketiga dekat, kini | orang pertama, lampau>
+Hook: <pertanyaan | cold open | pengakuan | …> (§4)
+Narator (antarmuka, dikunci per seri): <suara>   Penutur & penanda: <bila berdialog>
+Meteran / objek loop: <bila ada>
+Bahan: lembar-fakta-<slug>.md (lolos §2 tgl …) | story-bible-<slug>.md
+Etika/kebijakan: <ringkasan §8: label AI, label rekonstruksi/fiksi, pagar>
+Status: BELUM | TERKUNCI
 ```
 
-### 6.2 Peta beat
+Mengubah keputusan di tengah penulisan hanya dengan mencatat alasannya di header.
 
-Tabel §3.3 — satu baris per segmen/bab, di atas tabel baris.
+## 2. Gerbang masuk: lembar fakta (FAKTA) atau story bible (FIKSI)
 
-### 6.3 Tabel baris per beat
+Naskah **tidak mulai** sebelum bahan lolos gerbangnya. Prosedur riset lengkap, templat, definisi "independen", dan perlakuan konflik: **`references/lembar-fakta.md`**. Ringkasan kunci:
 
-| ID | Bab/Segmen | Narasi / Dialog | Catatan sutradara (nuansa · pengarahan) | Niat visual | Sumber | Kata | Est. dtk |
+- **Hierarki sumber:** (1) primer — memoar, wawancara langsung, laporan resmi/pengadilan/investigasi, arsip; (2) jurnalisme bereputasi dengan reportase sendiri; (3) sekunder — ringkasan, ensiklopedia, agregator. Fakta penting wajib bertumpu pada ≥1 sumber tingkat 1–2.
+- **"Independen"** = dua sumber yang tidak saling menyalin dan tidak berasal dari satu rantai kutipan. Dua artikel yang sama-sama merujuk satu memoar = satu rantai (hitung satu); wikipedia + salinannya = satu. Memoar + laporan resmi = dua.
+- **Konflik** (angka **dan peristiwa**: siapa, kapan, urutan, penyebab): jangan pilih diam-diam. Pilihan berurutan: kisaran/kualitatif → atribusi per sumber ("sumber A menyebut…, sumber B…") → buang dari naskah. Konflik dicatat di tabel konflik.
+- **SATU SUMBER** hanya masuk dengan rumusan berjarak; kerapatan dibatasi (§6.3).
+- **Palet sensorik & zona rekonstruksi** (untuk DRAMATIS): detail indra yang **dilaporkan tokoh sendiri** dicatat sebagai fakta bersumber; detail plausibel lain ditandai **BUKAN FAKTA** dan dipakai konsisten.
+- **Fiksi:** story bible, bukan lembar fakta (`references/fiksi.md`): aturan dunia, tokoh, kronologi, aturan konsistensi, larangan.
+- **Mode ringan** (naskah <10 mnt atau Shorts): tabel 3 kolom `# | Fakta | Sumber(×2) | Status` + tabel konflik; templat lengkap hanya untuk ≥10 mnt.
+
+Gerbang masuk lolos bila: setiap fakta ≥2 sumber independen atau bertanda SATU SUMBER; konflik tertulis; data visual (bila tokoh nyata digambar) bertanda BUKAN FAKTA untuk yang tak disebut sumber; cek §8 selesai. Satu butir gagal → perbaiki bahan dulu. Menulis di atas bahan yang belum lolos = dilarang (§10).
+
+## 3. Format dan anggaran panjang
+
+### 3.1 Anggaran kata
+
+`kata = durasi_dtk × tempo × (1 − jeda)`; tempo acuan **ID 2,3 kata/dtk** (terukur pada satu narator TTS di proyek sebelumnya: 0,431 dtk/kata) dan **EN ±2,5 kata/dtk (150 wpm) [T]**; jeda dirancang +10–15% (`[HENING]`, napas antar bab). Suara lain: **ukur** dari rekaman jadi (Σ durasi bicara ÷ Σ kata, ≥20 baris) dan hitung ulang; sebelum rekaman, pakai acuan dan catat asalnya di header. Suara TTS yang dilambatkan (−5%) memotong kata ±5%.
+
+| Format | Durasi | Kata ID / EN (jeda 12%) | Struktur | Fakta berumus minimum* |
+|---|---|---|---|---|
+| **Shorts** | ≤60 dtk | 110–125 / 120–135 | Hook ≤3 dtk → taruhan → 2–3 beat → payoff; tanpa bab; 1 gagasan | 5–7 |
+| **Segmen** | 1–5 mnt | 280–560 / 300–600 | 1–2 bab; hook + 1–2 beat + penutup | 14–28 |
+| **Mid-form** | 5–10 mnt | 600–1.200 / 650–1.300 | 3–5 bab ±1,5–2 mnt | 30–60 |
+| **Panjang** | 10–20 mnt | 1.200–2.400 / 1.300–2.600 | 5–8 bab ±2–4 mnt (±300–550 kata) | 60–120 |
+
+\*Heuristik **[T]**: ±20 kata per fakta berumus (DOKUMENTER dengan segmen konteks: ±18). Perkiraan, bukan kuota.
+
+### 3.2 Aturan panjang vs fakta (tidak ada padding)
+
+Bila lembar fakta tidak mampu menopang durasi target, urutan tindakan **wajib**:
+
+1. **Riset tambahan** — cari fakta baru bersumber (§2) yang memang relevan.
+2. **Segmen konteks / penjelas** (DOKUMENTER) — latar, mekanisme, "mengapa begitu", perbandingan; **setiap segmen konteks wajib bersumber** dan dicatat di lembar fakta sebagai fakta konteks.
+3. **Pendekkan target** — turunkan durasi/format, dan catat di header.
+
+**Dilarang:** pengulangan, ringkasan berulang, sensorik karangan, rekayasa adegan, atau klaim baru demi mengisi waktu. DRAMATIS tidak boleh memanjang lewat adegan rekaan; ia hanya bisa memanjang lewat palet sensorik terdokumentasi (tidak lewat langkah 2 dokumenter, kecuali konteks ringkas di bab awal).
+
+### 3.3 Jalur ringan (Shorts dan segmen)
+
+Lembar fakta 3 kolom; header ringkas (jenis, mode, register, bahasa, durasi, hook); tanpa peta beat bertabel — cukup baris satu `Hook → Taruhan → Beat1..3 → Payoff` dengan fakta ID tiap beat; tabel baris + naskah bersih TTS tetap wajib. Hook Shorts mengikuti §4.4. Shorts tanpa kilas balik visual.
+
+## 4. Doktrin hook (satu doktrin untuk semua mode)
+
+### 4.1 Prinsip
+
+Hook = **15 detik pertama** (≈35 kata ID / ≈38 EN) memuat (a) subjek dan (b) taruhan/pertanyaan yang belum terjawab; (c) **janji** yang akan dibayar menyusul paling lambat di 30 detik pertama. Tidak ada: sapaan panjang, ucapan terima kasih, "di video ini kita akan…", ajakan subscribe, biografi datar ("Di [kota], lahir seorang…"). Satu kalimat sapaan boleh hanya bila register santai dan disusul taruhan dalam kalimat berikut. **"Hook tidak boleh turun"** diukur: tidak ada baris dalam 30 detik pertama yang lebih datar (tanpa taruhan/gambar/pertanyaan) daripada baris pertama.
+
+### 4.2 Hook per mode
+
+- **DOKUMENTER → pertanyaan/taruhan.** Satu fakta anomali konkret (angka+tempat+waktu) → pertanyaan yang belum dijawab → janji ruang lingkup. Tanpa adegan imajinatif. Contoh bentuk: *"Dari sembilan puluh dua orang di pesawat itu, satu yang hidup. Bagaimana?"*
+- **DRAMATIS → cold open.** 2–5 baris adegan puncak, kala kini, langsung ke aksi/indra; dipotong tepat sebelum jawaban; lalu **putar balik** (penanda eksplisit: judul/kartu + satu kalimat "sehari sebelumnya"/"Untuk memahami…") dan baris janji.
+- **FIKSI:** pengakuan + identitas minimal + anomali pertama (orang pertama), atau cold open adegan (orang ketiga). Disclaimer FIKSI-BERBASIS-NYATA di 15 dtk pertama (§1.1) — pendek, tidak mengubah tensi.
+- **"Bayangkan…" / "Imagine…"** (orang kedua imersif) adalah **satu pilihan** untuk mode apa pun, bukan kewajiban dan **bukan** default; pakai sekali per video; jangan untuk korban yang masih hidup bila terdengar menjadikan penderitaan hiburan.
+
+### 4.3 Tiga pembuka
+
+Tulis **3 pembuka berbeda** (format berbeda) dan catat dua yang tak terpilih di bawah naskah sebagai varian; pilih yang paling kuat lewat **uji taruhan** (bila subjek bisa diam saja tanpa akibat, taruhannya lemah — cari lain dari fakta). Tulis payoff dulu, hook sesudahnya: janji hook = apa yang dibayar di akhir. Clickbait (janji lebih besar dari isi) dilarang.
+
+### 4.4 Konsistensi dengan skill lain (K2 vs K9)
+
+Doktrin ini adalah **rujukan hook video panjang** (mid-form/panjang, mode apa pun). Skill clipper-ultimate untuk klip pendek statis (K2) memiliki larangan sendiri atas pembuka sapaan (lock #34) — cakupannya **hanya** klip K2. Skill ini mengikuti larangan itu pada **Shorts ≤60 dtk**: kalimat pertama = subjek + taruhan, tanpa sapaan. Untuk video panjang, sapaan tidak dilarang tetapi tidak dianjurkan; kalau dipakai, maks satu kalimat.
+
+## 5. Struktur
+
+### 5.1 Peta beat (wajib sebelum menulis, kecuali jalur ringan)
+
+Satu baris per bab/segmen:
+`Tekanan masuk | Peristiwa (satu) | Harga | Tekanan keluar (harus berubah) | Detail sensorik | Benda subteks | Kait keluar`. Biografi/fakta tambah: `Meteran | Taruhan bab`. Tiap bab mengubah tekanan, **dan** meteran atau taruhan; bab yang tidak mengubah apa pun dipotong atau digabung. Peta beat DOKUMENTER dan DRAMATIS atas fakta yang sama **harus berbeda** dalam unit bab (tema/waktu vs adegan), kait keluar (jembatan vs cliff), dan urutan (§1.2, `references/mode-tutur.md`).
+
+### 5.2 Kaidah umum
+
+- **Meteran**: satu ukuran yang berubah (hari, uang, jarak, umur) dari lembar fakta; disebut ≥3 kali, tiap kemunculan punya insert visual; frekuensi: ±30 dtk di segmen pendek, minimal sekali per bab di mid/panjang.
+- **Objek loop**: objek/angka pembuka kembali di penutup; setup di tengah; **kalimat penutup bisa dikutip**; bukan ringkasan moral.
+- **Tabel setup → payoff** wajib: tiap payoff menunjuk baris setup.
+- **Kurva tekanan**: ≥1 lembah tensi dan ≥1 beat bantal sesudah puncak; skala 1–5 buatan sendiri dicatat.
+- **Fakta yatim**: pindahkan ke adegannya atau buang. Rantai = penempatan, bukan perataan bahasa.
+- **Narasi tidak mengulang gambar**: narasi memasok yang tak bisa ditunjukkan (tanggal, sebab, angka, taruhan). Kilas balik visual hanya bila narasi tak sanggup; default Shorts dan ≤5 mnt tanpa kilas balik.
+- **Teknik suasana** (pilih, catat): ironi dramatis · beat bantal · lembah tensi · teror→horor→jijik · subteks · suara dulu · klimaks di luar panggung · engsel waktu · jejak lingkungan · callback · memadatkan lalu melompat · masuk telat/keluar cepat · fakta kunci diisolasi · kalimat putaran · penutup paralel. **Audit generik:** bila suasana bisa diganti "kabut + cahaya lembut + ruangan sunyi" tanpa kehilangan, belum spesifik. Fabrikasi demi "kebenaran puitis" ditolak untuk FAKTA.
+- **Mesin survival untuk biografi** (diangkat dari v1): pinjam meteran, engsel waktu, keputusan nyata, harga terukur, penutup paralel **hanya** dengan bahan lembar fakta; orang kedua tak boleh menyatakan isi batin tokoh nyata.
+
+Rincian struktur per mode (bab, contoh peta beat, rewind, cliff): `references/mode-tutur.md`.
+
+## 6. Penulisan baris
+
+### 6.1 Granularitas baris (kontrak dengan TTS dan clipper)
+
+**Satu ID = 1–2 kalimat, ≤ ~25 kata** (ID dan EN), satu napas bicara; tidak melintasi bab; dialog = satu ucapan. Nama/angka dalam ejaan benar di teks; ejaan-ucap hanya di daftar pelafalan. Baris >25 kata dipecah (kecuali kutipan terdokumentasi yang tak boleh dipotong — beri alasan di catatan).
+
+### 6.2 Mesin kalimat
+
+1. Satu ide per kalimat, rantai sebab-akibat; tulis untuk telinga, hindari klausa bersarang >2.
+2. **Ritme mengatur tekanan**: kalimat memendek saat tekanan naik; penerapan penuh menambah ±20–35% kata — hitung di anggaran. Fragmen pendek sebagai pukulan (≤±1/3 kalimat per segmen, di puncak).
+3. Satu detail sensorik konkret per adegan. DOKUMENTER: secukupnya; DRAMATIS: inti. Biografi: sensorik tidak boleh menciptakan fakta biografis.
+4. Subteks benda: emosi dibawa benda, tidak diumumkan.
+5. **Larangan kata penilaian sebagai kesimpulan emosi** ("mahal", "berharga", "menyakitkan"; EN: "heartbreaking", "incredible", "priceless") — ganti dengan akibat terukur/terlihat.
+6. Dilema dua pilihan buruk **hanya** bila keduanya tercatat di sumber.
+7. Hening tertulis: reveal/payoff ditandai di kolom catatan `jeda=1` (bukan di teks baris).
+8. Target panjang kalimat dan kepadatan slang per register: `references/profil-register.md`. Angka v1 (7–11 kata/kalimat) hanya cek kewajaran untuk register santai/narasi pendek, bukan kuota global.
+
+### 6.3 Atribusi dan klaim satu sumber
+
+SATU SUMBER masuk hanya dengan rumusan berjarak. **Variasikan** frasa atribusi (ID: "menurut penuturannya", "tercatat dalam…", "ia sendiri kelak menulis", "sumber lain menyebut"; EN: "by her own account", "records show", "she later wrote") dan **batasi kerapatan**: DOKUMENTER boleh padat (target ≥4/100 kata); DRAMATIS memindahkan sumber ke label layar dan deskripsi, dan memakai atribusi dalam kalimat hanya untuk isi batin dan klaim rawan (≤2,5/100 kata). Bedakan SATU SUMBER yang tak kontroversial (jabatan, gelar) dari yang rawan; yang rawan wajib berjarak.
+
+### 6.4 Kutipan
+
+Kutipan lisan terdokumentasi berbahasa asing **diterjemahkan** tanpa menambah nada, motif, atau penekanan; teks asli dan sumber dicatat di audit. **Batas: satu kutipan <15 kata per sumber**; tidak membacakan artikel/transkrip pihak lain; sisanya parafrase dengan kata sendiri. Mengarang kutipan dilarang. DOKUMENTER: kutipan dibaca narator dengan atribusi. DRAMATIS: kutipan terdokumentasi menjadi baris dialog `D<nn>` bertanda penutur — bukan dialog baru.
+
+### 6.5 Nuansa per baris dan dialog (ringkas)
+
+Baris membawa catatan sutradara dengan kosakata tetap: `emosi-batin · suasana · emosi · tempo · tekanan · jeda · volume · token-suara`; **emosi campuran = dominan + bocor** (`dominan: pasrah-sedih · bocor: takut (lewat getar suara)`). Untuk tokoh nyata, emosi batin hanya sebagai *tafsir akting* di kolom catatan dan konsisten dengan fakta; tak pernah di teks narasi/subtitle sebagai fakta. Tabel momen dialog, token suara, penanda penutur subtitle, dan kartu teks tanpa-suara: `references/dialog-subtitle-kartu.md`.
+
+### 6.6 Tag baris (mesin-bacaan, di awal kolom catatan)
+
+Format: `[jenis=…; kala=…; kait=…; putar=ya; rekon=…; jelaskan=ya; jeda=…]`.
+`jenis`: ADEGAN · EKSPOSISI · ATRIBUSI · KUTIPAN · JEMBATAN · DISCLAIMER; `kala`: PRESEN · LAMPAU · NETRAL; `kait`: CLIFF · PERTANYAAN · —; `putar`: ya pada baris yang memutar balik sesudah cold open; `rekon`: LINGKUNGAN · TINDAKAN (lapis 1–2, tak bersumber) · BATIN-SENDIRI (lapis 3, bersumber) — hanya DRAMATIS, dan hanya untuk detail yang **bukan** fakta bersumber (fakta bersumber tidak diberi `rekon`); `jelaskan`: ya (baris yang menjelaskan mekanisme/sebab); `jeda`: detik sesudah baris. Tag dihitung `scripts/naskah_cek.py ukur`. Tag adalah penilaian penulis dan bisa ditinjau user; metrik bebas-tag (atribusi, sensorik, tumpang-tindih 5-gram, jumlah baris D) dilaporkan berdampingan agar tag tidak menjadi satu-satunya bukti.
+
+## 7. Gerbang kualitas
+
+### 7.1 Daftar cek (semua lolos, hasil dicatat di akhir dokumen)
+
+- [ ] **Header lengkap** (§1.4): jenis, mode, register, bahasa, format, diksi, hook, narator.
+- [ ] **Audit fakta per baris**: tiap baris FAKTA menunjuk ID lembar fakta; 0 fakta di luar lembar; SATU SUMBER berjarak; tak ada klaim totalitas/negasi di luar lembar. FIKSI: tiap baris konsisten dengan story bible; FIKSI-BERBASIS-NYATA: cek anonimisasi + disclaimer ada.
+- [ ] **Hook** memenuhi §4 untuk modenya; 3 pembuka ditulis; janji hook dibayar di akhir.
+- [ ] **Register konsisten**; register break 0 atau 1 di puncak.
+- [ ] **Mode terpenuhi** (§7.3): metrik mode di dalam pita masing-masing.
+- [ ] **Humanize** (§7.2) lulus uji baca-keras (dilakukan manusia/ASR; agen menandai TIDAK TERUKUR bila tak bisa).
+- [ ] **Ritme**: total kata cocok durasi target ±10% pada tempo §3.1; panjang kalimat dalam pita register; ≥1 fragmen per segmen di pukulan/penutup.
+- [ ] **Granularitas**: semua baris ≤ ~25 kata dan ≤2 kalimat (lint menandai keduanya).
+- [ ] **Peta beat, setup→payoff, kurva tekanan** lengkap (kecuali jalur ringan).
+- [ ] **Nuansa terisi** untuk baris puncak; 0 kalimat menamai emosi sebagai kesimpulan.
+- [ ] **Etika/kebijakan** (§8): label AI/rekonstruksi/fiksi/disclaimer ada; 0 detail grafis; 0 pembacaan verbatim.
+- [ ] **Naskah bersih TTS** ada, identik dengan kolom narasi, tanpa arahan panggung; daftar pelafalan terpisah.
+
+### 7.2 Humanize dan lint
+
+Uji baca-keras; bersihkan kata sambung baku/AI, kalimat seragam, pembuka eksposisi datar. Lint **ditandai untuk keputusan manusia, bukan auto-gagal**, dan dijalankan oleh skrip dengan **batas kata** dan hanya pada kolom narasi + bagian naskah bersih (header dan tabel tidak dilint):
+
+```
+python3 scripts/naskah_cek.py lint naskah-<slug>.md --bahasa id|en
+python3 scripts/naskah_cek.py ukur naskah-<slug>.md --bahasa id|en --tempo 2.3
+python3 scripts/naskah_cek.py kontras naskah-A.md naskah-B.md --bahasa id
+```
+
+Daftar kata ID dan EN ada di skrip (`--tampilkan-daftar`) dan dirangkum di `references/profil-register.md`. Kata penilaian, klaim totalitas ("selalu", "semua", "satu-satunya", "pertama kali"; EN: "always", "never", "everyone", "first ever") wajib cocok dengan lembar fakta; "rumah sakit" tidak lagi ditandai "sakit".
+
+### 7.3 Uji kontras mode (bila ada dua versi atas fakta yang sama, atau untuk memeriksa satu naskah)
+
+Metrik terukur, pita, dan ambang kontras ada di `references/mode-tutur.md` §4 (K1 kala-kini %, K2 % adegan, K3 cold open ya/tidak, K4 atribusi per 100 kata, K5 cliffhanger, K6 baris penjelas, K7 baris dialog, K8 tumpang-tindih 5-gram). **Dua versi dinyatakan berbeda** hanya bila ≥5 dari 7 selisih memenuhi ambang **dan** tumpang-tindih 5-gram ≤20%; bila tidak, tulis ulang versi yang menyimpang — bukan dengan mengganti kosakata, tetapi dengan mengubah **struktur** (unit bab, urutan, kala, kait).
+
+### 7.4 Gerbang persetujuan user (kunci terakhir)
+
+Tunjukkan: naskah + header + tabel setup→payoff + audit fakta + hasil lint + hasil ukur/kontras + label etika. Status **TERKUNCI** hanya dengan persetujuan yang jelas. Verdict user mengalahkan metrik. **Maks 2 ronde revisi** per gerbang; sesudahnya beri pilihan (sederhanakan, potong, ubah rute), bukan ronde ketiga diam-diam. Sesi tanpa user: berhenti sebelum gerbang ini, status **BELUM**, laporkan butir yang menggantung.
+
+## 8. Etika dan kebijakan (ringkas; rincian di `references/etika-kebijakan.md`)
+
+- **Tragedi nyata:** hormati korban; tanpa sensasionalisasi penderitaan; tanpa detail grafis kematian/cedera (iklan terbatas); tidak menyebut identitas korban privat tanpa dasar publik; keluarga korban dipertimbangkan.
+- **Penyintas hidup & yang masih anak/remaja saat kejadian:** gunakan sumber yang ia sendiri bagikan; tanpa isi batin karangan; visual tanpa wajah hasil AI untuk orang nyata; hindari detail yang membuka privasi (alamat, anak, kesehatan di luar yang ia publikasikan).
+- **Tuduhan** terhadap perusahaan/orang nyata: hanya yang ada di putusan/laporan resmi, dengan atribusi ("penyelidik menyimpulkan…"); bukan opini tersembunyi.
+- **Pengungkapan AI:** visual fotorealistis yang mengubah atau merekonstruksi peristiwa/orang nyata → aktifkan label "AI use" di Studio dan sebut di deskripsi; lebih aman: ilustrasi non-realistis, siluet, grafik. TTS dan bantuan naskah tidak wajib diungkap.
+- **Konten tak autentik:** tiap video wajib punya sudut dan riset sendiri; jangan templat massal (variasikan hook, urutan beat, panjang, sudut); jangan membacakan artikel/transkrip orang (sintesis ≥3 sumber + sudut sendiri; satu kutipan <15 kata per sumber).
+- **Label wajib:** FAKTA-DRAMATIS → kartu + deskripsi rekonstruksi; FIKSI → "cerita fiksi"; FIKSI-BERBASIS-NYATA → disclaimer (naskah + deskripsi).
+- Ringkasan kebijakan platform bertanggal 2026-11-30 (dapat berubah — verifikasi ulang sebelum rilis).
+
+## 9. Antarmuka
+
+Keluaran (§10) menjadi masukan: **clipper-ultimate** (jalur K9 video panjang mendelegasikan doktrin hook video panjang ke skill ini; konverter `scripts/naskah_to_clipper.py` membaca kolom tabel `ID | Bab | Narasi / Dialog | Catatan sutradara | Niat visual | Sumber | Kata | Est. dtk` dan bagian `## Naskah bersih untuk TTS` — **nama kolom dan judul bagian tidak boleh diubah**); skill produksi stickman/dokumenter/faceless mana pun (opsional). Bukan urusan skill ini: casting dan produksi suara (satu sumber suara per tokoh, kunci per seri), pelafalan final, produksi visual, timing subtitle, perakitan, dan QC. Perubahan sesudah terkunci hanya lewat pengulangan §7.
+
+## 10. Format keluaran: `naskah-<slug>.md`
+
+Susunan berkas (urutan dan judul bagian):
+
+1. **Header** (§1.4) + status.
+2. `## Peta beat` — tabel §5.1 (jalur ringan: satu baris alur).
+3. `## Tabel baris` — **kolom persis**: 
+
+| ID | Bab | Narasi / Dialog | Catatan sutradara | Niat visual | Sumber | Kata | Est. dtk |
 |---|---|---|---|---|---|---|---|
-| S01 | 1 | "Bayangkan bangun jam empat, dan korannya sudah basah duluan." | dominan: tenang-berat | foto arsip dermaga subuh, zoom pelan | F1 | 10 | 4,3 |
-| D01 | 1 | "Sudah, Nak. Korannya biar saja." | dominan: kecewa yang ditelan · bocor: sayang (lewat tempo melambat) | — (rincian di tabel momen dialog) | F2 | 5 | 2,2 |
+| S01 | 1 | "Dua puluh jam sesudah langit…" | [jenis=ADEGAN; kala=PRESEN; kait=—; jeda=1] dominan: tenang-berat | foto arsip dermaga, zoom pelan | F1 | 9 | 3,9 |
 
-Aturan tabel:
+   ID narasi `S<nn>`, dialog `D<nn>`, berurutan; dipakai semua tahap hilir. `Est. dtk = kata × tempo` (jeda tertulis dan napas antar bab ±1,5 dtk dihitung terpisah di kaki tabel: total kata, total dtk, +jeda, deviasi dari target). Niat visual wajib untuk dokumenter/faceless; untuk FIKSI boleh ringkas.
+4. `## Tabel setup → payoff`; `## Tabel momen dialog` (bila berdialog; `references/dialog-subtitle-kartu.md`).
+5. **`## Naskah bersih untuk TTS`** — **wajib**, satu baris per ID, format `S01 | teks persis kolom narasi`. Tanpa arahan panggung, tanpa `[HENING]`, tanpa tanda kurung penonton; judul bab sebagai baris `### Bab n` (diabaikan pembaca ID). Jeda hidup di tag `jeda=` pada tabel. Teks **identik** dengan kolom narasi.
+6. `## Daftar pelafalan` — terpisah: nama, angka, istilah asing, singkatan → ejaan-ucap + bahasa asal (hanya untuk input TTS; naskah dan subtitle tetap ejaan benar).
+7. `## Label dan deskripsi` — kartu layar (rekonstruksi/fiksi/disclaimer), teks deskripsi (sumber, label AI, disclaimer), daftar bab dengan penanda waktu, judul alternatif.
+8. `## Hasil gerbang` — tanggal, cek §7.1, metrik `ukur`, deviasi beralasan, 2 varian hook tak terpilih, status.
 
-- ID narasi `S<nn>`, ID dialog `D<nn>`, berurutan lintas dokumen; ID ini dipakai semua tahap hilir (berkas suara, subtitle, scene plan). Konvensi ini meneruskan penamaan sumber (baris narasi `S01`, berkas suara `vo/S01.wav`) supaya kesinambungan dengan dokumen dan berkas hilir tidak putus.
-- Baris narasi: kolom catatan sutradara memakai kosakata pengarahan §4.3 (emosi-batin, suasana, emosi, tempo, tekanan, jeda, volume, token-suara), bukan nuansa saja — penuh untuk momen puncak.
-- Baris dialog: teks persis + nuansa ringkas di sini; rincian penuh (situasi, emosi batin, suasana, permukaan, token suara) di tabel momen dialog §6.4.
-- Kolom **Niat visual** wajib untuk dokumenter (§3.5); untuk format lain boleh diisi seperlunya atau diteruskan ke scene plan.
-- **Est. dtk = kata × tempo terukur** (§2.6). Di kaki tabel: total kata, total estimasi durasi, dan deviasi terhadap durasi target.
+## 11. Yang dilarang
 
-### 6.4 Tabel momen dialog (wajib bila berdialog)
-
-Format §4.4. Tokoh nyata: tambahkan penanda *tafsir akting* di kolom emosi batin.
-
-### 6.5 Tabel setup → payoff
-
-| Payoff (baris) | Setup (baris) | Objek/angka |
-|---|---|---|
-| S48 "…dan satu sepeda biru." | S07 | sepeda biru |
-
-### 6.6 Pemecahan kartu (bila relevan)
-
-- **Kartu subtitle:** pemecahan baris menjadi kartu 2–7 kata, maks ±42 karakter, penanda penutur mengikuti §4.5. Pemecahan final berjangkar jeda bicara dari rekaman jadi adalah urusan tahap subtitle (§7) — di sini cukup rancangannya.
-- **[dokumenter] Kartu teks tanpa-suara:** daftar kartu parafrase hemat (§4.6), masing-masing menunjuk ID baris asalnya.
-
-### 6.7 Hasil gerbang
-
-Blok di akhir dokumen: tanggal, daftar cek §5 yang lolos, alasan deviasi tertulis (bila ada), dan status: **TERKUNCI** (hanya sesudah persetujuan user, §5.3) atau **BELUM** (dengan butir yang menggantung).
-
-## 7. Antarmuka
-
-Keluaran skill ini (dokumen naskah terkunci §6) menjadi masukan bagi:
-
-- **stickman-by-richy §5.2** — produksi stickman dan paket gayanya;
-- **jalur dokumenter clipper** — perakitan dokumenter dari footage/foto arsip + kartu teks (termasuk versi tanpa-suara §4.6);
-- **format narasi faceless** — narasi kontinu di atas materi visual pendukung.
-
-Yang **bukan** urusan skill ini — dirujuk, tidak diduplikasi isinya:
-
-- **Casting dan produksi suara:** satu sumber suara per tokoh, beragam antar tokoh, kunci per seri, setelan per alat — di lembar suara seri dan tahap audio skill produksi (aturan F5 di skill sumber). Skill ini hanya mencatat antarmukanya di header (§2.5).
-- **Daftar pelafalan per produksi:** disusun dari naskah terkunci (semua nama, angka, istilah asing, dan token suara) dan diserahkan ke tahap suara sebelum TTS pertama; penyusunannya dipicu oleh naskah, pengerjaan ucapannya di tahap suara.
-- **Produksi visual** (sheet tokoh, gambar adegan, klip motion), **timing subtitle final** dari rekaman jadi, **perakitan dan QC produksi** — semua di skill produksi masing-masing.
-- Perubahan naskah sesudah terkunci hanya lewat pengulangan gerbang §5; naskah yang sudah diproduksi suaranya tidak diubah diam-diam.
-
-## 8. Yang dilarang
-
-1. **Mengubah fakta demi struktur, ketegangan, atau "kebenaran puitis".** Teknik hanya boleh mengubah ritme, pemenggalan, dan urutan penyajian. Dilarang menambah klaim totalitas, negasi, motif, atau angka di luar lembar fakta.
-2. **Menulis naskah tanpa lembar fakta** yang lolos §1 — atau memakai fakta dari luar lembar fakta.
-3. **Memulai diksi sebelum register dan mode genre diputuskan** dan dicatat di header (§2.1–§2.3). Dua sumbu itu tidak boleh tertukar.
-4. **Mengarang kutipan**, atau menerjemahkan kutipan terdokumentasi dengan tambahan nada, motif, atau penekanan yang tidak ada di aslinya.
-5. **Menyatakan isi batin tokoh nyata sebagai fakta** — di narasi, subtitle, atau kartu teks. Emosi batin tokoh nyata hanya hidup sebagai *tafsir akting* di kolom catatan (§4.3).
-6. **Narasi yang mendeskripsikan apa yang sudah terlihat di gambar** (§3.9).
-7. **Penutup berupa ringkasan moral.**
-8. **Mencampur register** tanpa alasan cerita, atau register break lebih dari satu / bukan di puncak.
-9. **Menyalin baris naskah utuh menjadi kartu teks** versi tanpa-suara — wajib parafrase hemat (§4.6).
-10. **Mengetik penanda penutur ke dalam teks baris**, memasukkan arahan panggung ke teks yang diucapkan, atau menulis ejaan fonetis token suara di teks naskah/subtitle (§4.4–§4.5).
-11. **Meloloskan naskah dari gerbang §5 dengan butir yang digantung** tanpa mencatatnya di hasil gerbang §6.7.
+1. Mengubah fakta demi struktur, ketegangan, atau "kebenaran puitis" (FAKTA). Teknik hanya boleh mengubah ritme, pemenggalan, dan urutan penyajian.
+2. Menulis FAKTA tanpa lembar fakta yang lolos §2; menulis FIKSI tanpa story bible.
+3. Memulai diksi sebelum jenis, mode, register, bahasa diputuskan dan dicatat.
+4. Mengarang kutipan atau dialog tokoh nyata; menerjemahkan kutipan dengan tambahan nada/motif.
+5. Menyatakan isi batin tokoh nyata sebagai fakta; dramatisasi di luar tiga lapis §1.2.
+6. Menyajikan FIKSI atau FIKSI-BERBASIS-NYATA sebagai benar ("kisah nyata"), atau melewatkan disclaimer/label.
+7. Menyamakan DOKUMENTER dan DRAMATIS lewat penggantian kosakata saja; lolos tanpa uji kontras bila dua versi diminta.
+8. Padding demi durasi (§3.2); membacakan artikel/transkrip pihak lain.
+9. Detail grafis kematian/cedera; menjadikan penderitaan korban hiburan.
+10. Narasi yang mendeskripsikan yang sudah terlihat di gambar; penutup ringkasan moral.
+11. Mencampur register tanpa alasan cerita atau lebih dari satu break; arahan panggung, penanda penutur, atau ejaan fonetis di teks baris.
+12. Meloloskan gerbang dengan butir menggantung tanpa mencatatnya di `## Hasil gerbang`.

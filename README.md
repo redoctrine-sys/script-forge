@@ -1,33 +1,46 @@
 # script-forge
 
-**Pembentuk Naskah** — a standalone script-forming skill: it turns a verified
-fact sheet into a locked production script (register/diction decisions recorded
-up front, beat map, narration/dialogue lines with mixed-emotion nuance,
-per-beat visual intent, measured duration estimates) ready to feed any
-production skill — documentary, faceless narration, or stickman.
+**Pembentuk Naskah** (skill name `pembentuk-naskah`) — a standalone script-forming
+skill for faceless, AI-voiced YouTube channels in Indonesian and English. It turns
+a topic into a locked production script: three up-front decisions (kind, telling
+mode, register), a researched fact sheet (or a story bible for fiction), a beat
+map, a one-idea-per-line production table, and a clean TTS script.
 
-Locked doctrines carried in the skill: the hard fact rule (technique may
-reorder facts, never change them; single-source claims keep a distanced
-formulation), register decided before diction, the humanize gate for every
-register, mixed emotions per line (dominant + leaking), the non-negotiable
-hook formulation, measured narration tempo, and a user-approval gate as the
-final lock (the user's verdict beats every metric).
+The skill is written in Bahasa Indonesia (with English-specific rules where
+needed) and has no dependency on any other skill.
+
+## Three independent axes (decided before writing)
+
+| Axis | Values |
+|---|---|
+| JENIS (kind) | FAKTA · FIKSI-MURNI · FIKSI-BERBASIS-NYATA (inspired by; names/places changed; mandatory disclaimer) |
+| MODE TUTUR (for FAKTA) | DOKUMENTER (explanatory, in-line attribution, thematic chapters) vs DRAMATIS (cold open, present-tense scenes, cliffhangers, marked dramatization) — structurally different, with a measurable contrast checklist |
+| REGISTER | formal · semi-santai · santai (EN: formal · conversational · casual) |
 
 ## Contents
 
-- `SKILL.md` — the skill itself (Pembentuk Naskah, 8 sections + gates).
-- `references/rancangan-router-kasus.md` — design document (proposal status):
-  a case router that directs incoming work — documentary, drama, film script,
-  faceless/YouTube narration, stickman — to the right path, built by
-  synthesising this skill with open-source scriptwriting skills (MIT /
-  Apache-2.0 donors, attributed inside).
+- `SKILL.md` — the skill (≈300 lines): axes, research gate, length-vs-facts rule, unified hook doctrine, structure, line writing, gates, ethics summary, output format, interfaces, prohibitions.
+- `references/mode-tutur.md` — DOKUMENTER vs DRAMATIS contrast table, recipes, tags, metrics K1–K8 with bands/thresholds.
+- `references/profil-register.md` — register profiles (ID + EN), lint word lists, measured-vs-[T] status, appendix on "begundalan".
+- `references/lembar-fakta.md` — research protocol, source hierarchy, "independent", conflict handling, fact-sheet template.
+- `references/fiksi.md` — story-bible template, FIKSI-MURNI, FIKSI-BERBASIS-NYATA rules and disclaimers.
+- `references/etika-kebijakan.md` — real tragedies, living survivors, AI disclosure, inauthentic content, labels (policy summary dated 2026-11-30).
+- `references/dialog-subtitle-kartu.md` — dialogue moment table, dominant/leaking emotion, subtitle speaker tags, text cards (moved from v1).
+- `references/rancangan-router-kasus.md` — case-router design document (proposal; not live).
+- `scripts/naskah_cek.py` — stdlib-only `lint` (word-boundary, ID/EN), `ukur` (words, sentences, tags, duration) and `kontras` (A-vs-B mode contrast incl. 5-gram overlap).
+
+## Output contract (for clipper-ultimate and other consumers)
+
+A script file `naskah-<slug>.md` contains a table with the exact columns
+`ID | Bab | Narasi / Dialog | Catatan sutradara | Niat visual | Sumber | Kata | Est. dtk`
+and a section titled `## Naskah bersih untuk TTS` (one line per ID, `S01 | text`,
+no stage directions; pronunciation list is a separate section). One line = 1–2
+sentences, ≤ ~25 words. Machine tags live at the start of the `Catatan sutradara` cell.
 
 ## Version history
 
-- **1.0.0** (2026-12-01) — initial release: Pembentuk Naskah skill (post
-  completeness-audit revision: user-approval gate restored, cross-skill
-  imports marked, source ID conventions restored) + the case-router design
-  document.
+- **2.0.0** (2026-12-01) — three axes (JENIS / MODE TUTUR / REGISTER); DOKUMENTER vs DRAMATIS made structurally different with a measurable contrast check; research protocol and fact-sheet/story-bible templates; length-vs-facts rule and format budgets (Shorts, segment, mid-form, long); ethics and policy section; unified hook doctrine (aligned with clipper-ultimate K2/K9 scope); mandatory clean TTS section and line granularity; English support (register, lint, tempo [T]); lint false positives fixed (word boundaries, header excluded); "Tiga prinsip" now correctly lists four; no dependency on stickman-by-richy; scripts/naskah_cek.py added; SKILL.md detail moved to references/.
+- **1.0.0** (2026-12-01) — initial release: Pembentuk Naskah skill (post completeness-audit revision) + the case-router design document.
 
 ## License
 
