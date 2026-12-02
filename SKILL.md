@@ -3,7 +3,7 @@ name: pembentuk-naskah
 description: Menulis naskah narasi YouTube (voice-over / TTS, kanal faceless) dalam Bahasa Indonesia atau Inggris, dari riset sampai naskah bersih siap TTS. Memutuskan tiga sumbu di depan — JENIS (fakta, fiksi murni, fiksi berbasis nyata), MODE TUTUR untuk fakta (dokumenter vs dramatis, berbeda secara struktur, bukan cuma gaya bahasa), dan REGISTER (formal, semi-santai, santai) — lalu membangun lembar fakta atau story bible, menulis hook, bab, dan baris, dan mengunci lewat gerbang terukur. Mengkonsumsi clip-on style seri Video Creator Clip-On Style bila terpasang (§1.5): target struktur dan angka clip-on menjadi target penulisan, dengan aturan konflik yang tegas. Gunakan saat diminta menulis script YouTube, narasi, voice over, dokumenter, storytelling, kisah nyata, cerita horor/fiksi, naskah Shorts, atau memperbaiki/mengubah gaya naskah yang sudah ada.
 ---
 
-# Pembentuk Naskah (v2.1.1)
+# Pembentuk Naskah (v2.2.0)
 
 Skill ini membentuk **naskah**: dokumen terkunci berisi header keputusan, peta beat, tabel baris, dan **naskah bersih untuk TTS**. Ia tidak memproduksi suara, gambar, atau video — keluarannya menjadi masukan skill produksi (§9). Skill ini **mandiri**: tidak membutuhkan skill atau berkas lain untuk dijalankan; rujukan ke skill lain di §9 bersifat opsional.
 
@@ -85,6 +85,7 @@ Narator (antarmuka, dikunci per seri): <suara>   Penutur & penanda: <bila berdia
 Clip-On: <nama clip-on + mode terpilih + kelas bukti (§1.5)> | —
 Meteran / objek loop: <bila ada>
 Bahan: lembar-fakta-<slug>.md (lolos §2 tgl …) | story-bible-<slug>.md
+Referensi analisis: <berkas laporan video-analyzer / script-analyzer / audio-analyzer + temuan yang dipakai (§9)> | —
 Etika/kebijakan: <ringkasan §8: label AI, label rekonstruksi/fiksi, pagar>
 Status: BELUM | TERKUNCI
 ```
@@ -107,7 +108,7 @@ Selain tiga sumbu, sebuah produksi boleh memasang **satu clip-on style** dari se
 
 ## 2. Gerbang masuk: lembar fakta (FAKTA) atau story bible (FIKSI)
 
-Naskah **tidak mulai** sebelum bahan lolos gerbangnya. Prosedur riset lengkap, templat, definisi "independen", dan perlakuan konflik: **`references/lembar-fakta.md`**. Ringkasan kunci:
+Naskah **tidak mulai** sebelum bahan lolos gerbangnya. Prosedur riset lengkap, templat, definisi "independen", dan perlakuan konflik: **`references/lembar-fakta.md`**. Laporan analisis (§9) **bukan** bahan gerbang ini — ia tidak menggantikan lembar fakta dan tidak pernah menjadi sumber fakta. Ringkasan kunci:
 
 - **Hierarki sumber:** (1) primer — memoar, wawancara langsung, laporan resmi/pengadilan/investigasi, arsip; (2) jurnalisme bereputasi dengan reportase sendiri; (3) sekunder — ringkasan, ensiklopedia, agregator. Fakta penting wajib bertumpu pada ≥1 sumber tingkat 1–2.
 - **"Independen"** = dua sumber yang tidak saling menyalin dan tidak berasal dari satu rantai kutipan. Dua artikel yang sama-sama merujuk satu memoar = satu rantai (hitung satu); wikipedia + salinannya = satu. Memoar + laporan resmi = dua.
@@ -274,11 +275,13 @@ Tunjukkan: naskah + header + tabel setup→payoff + audit fakta + hasil lint + h
 ## 9. Antarmuka
 
 Masukan opsional: **clip-on style** (§1.5) — seri `video-creator-clip-on-style`; pada gerbang G-SCRIPT-IN produksi video-creator, clip-on menyuplai mode terpilih + target struktur + target WPM, dan skill ini menulis naskah terhadap target itu.
+Masukan opsional: **laporan analisis** — playbook dari **video-analyzer**, temuan dari **script-analyzer**, dan resep dari **audio-analyzer** boleh masuk sebagai **bahan penulisan** (pola struktur, target angka terukur, resep suara) dan dicatat di header baris `Referensi analisis:`. Kedudukannya tegas: bahan analisis **tunduk pada lembar fakta / story bible** — ia menyuplai *cara menyajikan*, tidak pernah menjadi sumber fakta baru, tidak menambah klaim, dan tidak mengubah keputusan §1. Angka dari laporan analisis hanya boleh menjadi target bila kelas buktinya mengizinkan (prinsip yang sama dengan §1.5: TERUKUR/CAMPURAN boleh, KESAN kualitatif saja).
+Standar bersama lintas skill (peta loudness, dua arti "42 karakter", peta gerbang naskah-terkunci, glosarium istilah yang bertabrakan): **`references/standar-lintas-skill.md`** — berkas kanonik; angka produksi di skill lain dibaca lewat peta itu, bukan ditebak.
 Keluaran (§10) menjadi masukan: **clipper-ultimate** (jalur K9 video panjang mendelegasikan doktrin hook video panjang ke skill ini; konverter `scripts/naskah_to_clipper.py` membaca kolom tabel `ID | Bab | Narasi / Dialog | Catatan sutradara | Niat visual | Sumber | Kata | Est. dtk` dan bagian `## Naskah bersih untuk TTS` — **nama kolom dan judul bagian tidak boleh diubah**); skill produksi stickman/dokumenter/faceless mana pun (opsional). Bukan urusan skill ini: casting dan produksi suara (satu sumber suara per tokoh, kunci per seri), pelafalan final, produksi visual, timing subtitle, perakitan, dan QC. Perubahan sesudah terkunci hanya lewat pengulangan §7.
 
 ## 10. Format keluaran: `naskah-<slug>.md`
 
-Susunan berkas (urutan dan judul bagian):
+Susunan berkas (urutan dan judul bagian). Contoh lengkap yang lolos gerbang dan terbaca konverter clipper: **`examples/naskah-lentera-terakhir.md`** (fiksi murni, 13 baris, jeda tertulis 4,0 dtk).
 
 1. **Header** (§1.4) + status.
 2. `## Peta beat` — tabel §5.1 (jalur ringan: satu baris alur).
