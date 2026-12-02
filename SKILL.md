@@ -1,13 +1,13 @@
 ---
 name: pembentuk-naskah
-description: Menulis naskah narasi YouTube (voice-over / TTS, kanal faceless) dalam Bahasa Indonesia atau Inggris, dari riset sampai naskah bersih siap TTS. Memutuskan tiga sumbu di depan — JENIS (fakta, fiksi murni, fiksi berbasis nyata), MODE TUTUR untuk fakta (dokumenter vs dramatis, berbeda secara struktur, bukan cuma gaya bahasa), dan REGISTER (formal, semi-santai, santai) — lalu membangun lembar fakta atau story bible, menulis hook, bab, dan baris, dan mengunci lewat gerbang terukur. Gunakan saat diminta menulis script YouTube, narasi, voice over, dokumenter, storytelling, kisah nyata, cerita horor/fiksi, naskah Shorts, atau memperbaiki/mengubah gaya naskah yang sudah ada.
+description: Menulis naskah narasi YouTube (voice-over / TTS, kanal faceless) dalam Bahasa Indonesia atau Inggris, dari riset sampai naskah bersih siap TTS. Memutuskan tiga sumbu di depan — JENIS (fakta, fiksi murni, fiksi berbasis nyata), MODE TUTUR untuk fakta (dokumenter vs dramatis, berbeda secara struktur, bukan cuma gaya bahasa), dan REGISTER (formal, semi-santai, santai) — lalu membangun lembar fakta atau story bible, menulis hook, bab, dan baris, dan mengunci lewat gerbang terukur. Mengkonsumsi clip-on style seri Video Creator Clip-On Style bila terpasang (§1.5): target struktur dan angka clip-on menjadi target penulisan, dengan aturan konflik yang tegas. Gunakan saat diminta menulis script YouTube, narasi, voice over, dokumenter, storytelling, kisah nyata, cerita horor/fiksi, naskah Shorts, atau memperbaiki/mengubah gaya naskah yang sudah ada.
 ---
 
-# Pembentuk Naskah (v2.0.0)
+# Pembentuk Naskah (v2.1.0)
 
 Skill ini membentuk **naskah**: dokumen terkunci berisi header keputusan, peta beat, tabel baris, dan **naskah bersih untuk TTS**. Ia tidak memproduksi suara, gambar, atau video — keluarannya menjadi masukan skill produksi (§9). Skill ini **mandiri**: tidak membutuhkan skill atau berkas lain untuk dijalankan; rujukan ke skill lain di §9 bersifat opsional.
 
-Doktrin dasar (aturan keras fakta, register sebelum diksi, gerbang humanize, emosi campuran dominan/bocor, ritme terukur, gerbang persetujuan user) diwarisi dari v1.0.0, yang asalnya tahap naskah sebuah skill produksi stickman. Penambahan v2: tiga sumbu, prosedur riset, mode tutur yang berbeda struktur, jalur fiksi, etika/kebijakan, anggaran panjang, naskah bersih TTS, dukungan Inggris, dan skrip ukur (`scripts/naskah_cek.py`).
+Doktrin dasar (aturan keras fakta, register sebelum diksi, gerbang humanize, emosi campuran dominan/bocor, ritme terukur, gerbang persetujuan user) diwarisi dari v1.0.0, yang asalnya tahap naskah sebuah skill produksi stickman. Penambahan v2: tiga sumbu, prosedur riset, mode tutur yang berbeda struktur, jalur fiksi, etika/kebijakan, anggaran panjang, naskah bersih TTS, dukungan Inggris, dan skrip ukur (`scripts/naskah_cek.py`). Penambahan v2.1.0 (2026-12-02): sumbu tempel **CLIP-ON STYLE** (§1.5) — skill ini mengkonsumsi target struktur dan angka dari clip-on seri Video Creator Clip-On Style yang terpasang, di bawah aturan konflik yang tegas.
 
 Empat prinsip yang mengikat seluruh skill:
 
@@ -82,6 +82,7 @@ Diksi: kata ganti …; slang …; kalimat …; hindari …
 POV/kala: <mis. orang ketiga jarak, lampau | orang ketiga dekat, kini | orang pertama, lampau>
 Hook: <pertanyaan | cold open | pengakuan | …> (§4)
 Narator (antarmuka, dikunci per seri): <suara>   Penutur & penanda: <bila berdialog>
+Clip-On: <nama clip-on + mode terpilih + kelas bukti (§1.5)> | —
 Meteran / objek loop: <bila ada>
 Bahan: lembar-fakta-<slug>.md (lolos §2 tgl …) | story-bible-<slug>.md
 Etika/kebijakan: <ringkasan §8: label AI, label rekonstruksi/fiksi, pagar>
@@ -89,6 +90,20 @@ Status: BELUM | TERKUNCI
 ```
 
 Mengubah keputusan di tengah penulisan hanya dengan mencatat alasannya di header.
+
+### 1.5 Sumbu tempel: CLIP-ON STYLE (opsional)
+
+Selain tiga sumbu, sebuah produksi boleh memasang **satu clip-on style** dari seri Video Creator Clip-On Style (skill `video-creator-clip-on-style` + satu folder `video-creator-clip-on-<nama>` per gaya; tersedia: fern, johnny-harris, kurzgesagt, vox). Clip-on dipilih oleh user/produksi dan dicatat di header (§1.4, baris `Clip-On:`). Tanpa clip-on, skill ini berjalan persis seperti sebelumnya — clip-on adalah tempelan, bukan syarat.
+
+**Yang dikonsumsi skill ini dari clip-on** (sisi naskah saja; sisi visual/pacing/thumbnail adalah urusan video-creator):
+
+- **Mode terpilih + target angka** dari spektrum mode clip-on: WPM sasaran menjadi masukan tempo di header (dicatat asalnya: "tempo dari clip-on <nama>"); CPM/porsi beat menjadi sasaran kepadatan adegan dan pembagian bab di peta beat (§5).
+- **Target struktur**: urutan beat, pola hook, dan aturan tutup clip-on menjadi batasan peta beat dan varian hook — dipilih **di antara pola yang sah menurut §4**; doktrin hook §4 tetap berlaku penuh, clip-on tidak menciptakan pengecualian.
+- **Rumus judul** clip-on (bila ada) dipakai di §10 butir 7 (Label dan deskripsi).
+
+**Kelas bukti mengatur apa yang boleh menjadi target** (kelas dinyatakan di tiap clip-on): **TERUKUR / CAMPURAN** — angka boleh menjadi target penulisan dan dibandingkan di `## Hasil gerbang` (deviasi dicatat dengan alasan). **KESAN** — hanya pola kualitatif (struktur, teknik, tells) yang boleh dipakai; **angka kanal KESAN dilarang menjadi target**, dan slot `[BELUM TERUKUR]` pada clip-on tetap kosong di naskah ini — jangan diisi dari kesan.
+
+**Aturan konflik (urutan menang):** aturan fakta (§1.1, §2) → gerbang persetujuan user (§7.4) → keputusan JENIS/MODE TUTUR/REGISTER skill ini (§1.1–1.3) → clip-on. Clip-on **tidak pernah** mengubah fakta, menambah bahan, atau memutuskan mode/register menggantikan §1; bila sebuah clip-on menyiratkan mode atau register tertentu, catat sebagai **usulan** di header — keputusan tetap lewat proses §1. Target clip-on berstatus **[T]** sampai sebuah produksi yang memakainya lolos gerbang dan angkanya dibandingkan.
 
 ## 2. Gerbang masuk: lembar fakta (FAKTA) atau story bible (FIKSI)
 
@@ -224,6 +239,7 @@ Format: `[jenis=…; kala=…; kait=…; putar=ya; rekon=…; jelaskan=ya; jeda=
 - [ ] **Nuansa terisi** untuk baris puncak; 0 kalimat menamai emosi sebagai kesimpulan.
 - [ ] **Etika/kebijakan** (§8): label AI/rekonstruksi/fiksi/disclaimer ada; 0 detail grafis; 0 pembacaan verbatim.
 - [ ] **Naskah bersih TTS** ada, identik dengan kolom narasi, tanpa arahan panggung; daftar pelafalan terpisah.
+- [ ] **Clip-On** (bila terpasang, §1.5): nama + mode + kelas bukti tercatat di header; target angka kelas TERUKUR/CAMPURAN dibandingkan di `## Hasil gerbang` dengan deviasi beralasan; 0 target angka berasal dari clip-on kelas KESAN; 0 fakta/mode/register diubah oleh clip-on.
 
 ### 7.2 Humanize dan lint
 
@@ -257,6 +273,7 @@ Tunjukkan: naskah + header + tabel setup→payoff + audit fakta + hasil lint + h
 
 ## 9. Antarmuka
 
+Masukan opsional: **clip-on style** (§1.5) — seri `video-creator-clip-on-style`; pada gerbang G-SCRIPT-IN produksi video-creator, clip-on menyuplai mode terpilih + target struktur + target WPM, dan skill ini menulis naskah terhadap target itu.
 Keluaran (§10) menjadi masukan: **clipper-ultimate** (jalur K9 video panjang mendelegasikan doktrin hook video panjang ke skill ini; konverter `scripts/naskah_to_clipper.py` membaca kolom tabel `ID | Bab | Narasi / Dialog | Catatan sutradara | Niat visual | Sumber | Kata | Est. dtk` dan bagian `## Naskah bersih untuk TTS` — **nama kolom dan judul bagian tidak boleh diubah**); skill produksi stickman/dokumenter/faceless mana pun (opsional). Bukan urusan skill ini: casting dan produksi suara (satu sumber suara per tokoh, kunci per seri), pelafalan final, produksi visual, timing subtitle, perakitan, dan QC. Perubahan sesudah terkunci hanya lewat pengulangan §7.
 
 ## 10. Format keluaran: `naskah-<slug>.md`
@@ -292,3 +309,4 @@ Susunan berkas (urutan dan judul bagian):
 10. Narasi yang mendeskripsikan yang sudah terlihat di gambar; penutup ringkasan moral.
 11. Mencampur register tanpa alasan cerita atau lebih dari satu break; arahan panggung, penanda penutur, atau ejaan fonetis di teks baris.
 12. Meloloskan gerbang dengan butir menggantung tanpa mencatatnya di `## Hasil gerbang`.
+13. Memakai angka clip-on kelas KESAN sebagai target penulisan, atau membiarkan clip-on mengubah fakta, menambah bahan, atau memutuskan JENIS/MODE TUTUR/REGISTER menggantikan §1 (§1.5).
