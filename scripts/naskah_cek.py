@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""naskah_cek.py — lint, ukur, dan uji kontras untuk naskah pembentuk-naskah v2.
+"""naskah_cek.py — lint, ukur, dan uji kontras untuk naskah script-forge v2.
 
 Subperintah:
   lint     <naskah.md> [--bahasa id|en]            tandai kata untuk keputusan manusia (batas kata, bukan auto-gagal)

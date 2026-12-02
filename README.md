@@ -1,6 +1,6 @@
 # script-forge
 
-**Pembentuk Naskah** (skill name `pembentuk-naskah`) — a standalone script-forming
+**Script Forge** (skill name `script-forge`) — a standalone script-forming
 skill for faceless, AI-voiced YouTube channels in Indonesian and English. It turns
 a topic into a locked production script: three up-front decisions (kind, telling
 mode, register), a researched fact sheet (or a story bible for fiction), a beat
@@ -39,6 +39,7 @@ sentences, ≤ ~25 words. Machine tags live at the start of the `Catatan sutrada
 
 ## Version history
 
+- **2.2.1** (2026-12-02) — canonical rename: the skill's folder and frontmatter name are now `script-forge` (previously the live folder was `pembentuk-naskah` while the repo used `script-forge`); the old name "Pembentuk Naskah" remains only in dated historical entries below. No rule changes.
 - **2.2.0** (2026-12-02) — cross-skill joints: canonical cross-skill standard (`references/standar-lintas-skill.md` — loudness map, the two meanings of "42 characters", the shared script-lock gate map, a glossary of colliding terms); analyzer reports (video-analyzer playbooks, script-analyzer findings, audio-analyzer recipes) gain an intake point as writing material subordinate to the fact sheet (§9), recorded via a new `Referensi analisis:` header field (§1.4); a complete worked example script ships in `examples/` and is verified readable by the clipper converter.
 - **2.1.1** (2026-12-02) — release hygiene: `VERSION` file and this history aligned with the skill version (both were left at 2.0.0 in the 2.1.0 release). No rule changes.
 - **2.1.0** (2026-12-02) — clip-on style consumption (§1.5): an attached clip-on from the Video Creator Clip-On Style series supplies structure and numeric targets under a strict conflict hierarchy (fact rules → user gate → the three axes → clip-on); evidence classes (TERUKUR/CAMPURAN/KESAN) govern what may become a writing target; `Clip-On:` header field; §7.1 gate check and §11 prohibition #13 added.

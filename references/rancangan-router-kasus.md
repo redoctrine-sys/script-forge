@@ -21,7 +21,7 @@ Sumber donor yang dibaca isinya untuk rancangan ini:
 | Lokal user: `sw-dialogue`, `sw-scene-craft`, `sw-series-structure` (keluarga jtydhr88, MIT di repo asalnya; salinan lokal milik user) | Kerajinan dialog, desain adegan, struktur seri/episode | milik user |
 | Lokal user: `writing-youtube-narratives`, `story-and-shots` | Mode kerja narasi YouTube (angle/outline/draft/critique/adaptation), disiplin janji (promise) sebelum menulis, beats→shot list | milik user |
 
-Tulang punggung: **`pembentuk-naskah`** (milik user, dibangun 2026-12-01 dari tahap naskah `stickman-by-richy`).
+Tulang punggung: **`script-forge`** (milik user, dibangun 2026-12-01 dari tahap naskah `stickman-by-richy`).
 
 ---
 
