@@ -39,6 +39,8 @@ sentences, ≤ ~25 words. Machine tags live at the start of the `Catatan sutrada
 
 ## Version history
 
+- **2.1.1** (2026-12-02) — release hygiene: `VERSION` file and this history aligned with the skill version (both were left at 2.0.0 in the 2.1.0 release). No rule changes.
+- **2.1.0** (2026-12-02) — clip-on style consumption (§1.5): an attached clip-on from the Video Creator Clip-On Style series supplies structure and numeric targets under a strict conflict hierarchy (fact rules → user gate → the three axes → clip-on); evidence classes (TERUKUR/CAMPURAN/KESAN) govern what may become a writing target; `Clip-On:` header field; §7.1 gate check and §11 prohibition #13 added.
 - **2.0.0** (2026-12-01) — three axes (JENIS / MODE TUTUR / REGISTER); DOKUMENTER vs DRAMATIS made structurally different with a measurable contrast check; research protocol and fact-sheet/story-bible templates; length-vs-facts rule and format budgets (Shorts, segment, mid-form, long); ethics and policy section; unified hook doctrine (aligned with clipper-ultimate K2/K9 scope); mandatory clean TTS section and line granularity; English support (register, lint, tempo [T]); lint false positives fixed (word boundaries, header excluded); "Tiga prinsip" now correctly lists four; no dependency on stickman-by-richy; scripts/naskah_cek.py added; SKILL.md detail moved to references/.
 - **1.0.0** (2026-12-01) — initial release: Pembentuk Naskah skill (post completeness-audit revision) + the case-router design document.
 
