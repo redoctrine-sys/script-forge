@@ -8,7 +8,7 @@ Tanda: **[T]** = target rancangan, belum diukur pada kanal nyata. Data terukur d
 
 | Dimensi | DOKUMENTER | DRAMATIS |
 |---|---|---|
-| **Hook** | Pertanyaan/taruhan: fakta anomali + pertanyaan + janji ruang lingkup. Tanpa adegan | Cold open: 2–5 baris adegan puncak, kala kini, dipotong sebelum jawaban; lalu **putar balik** |
+| **Hook** | Pertanyaan/taruhan, ATAU **hasil-dulu**: 1–3 baris hasil/akibat terdokumentasi dalam kala lampau (bukan adegan kala kini rekaan), lalu pertanyaan "bagaimana"; tetap fakta anomali + janji ruang lingkup (perbaikan C2/A1-A3, 2026-12-03) | Cold open: 2–5 baris adegan puncak, kala kini, dipotong sebelum jawaban; lalu **putar balik** |
 | **Urutan** | Kronologis **dengan konteks**: latar → kronologi → titik perdebatan → dampak | Cold open → mundur ke konteks (singkat) → adegan demi adegan maju → kembali ke titik cold open → sesudahnya |
 | **Kala** | Lampau untuk peristiwa; kini hanya untuk bingkai ("Hari ini, …") | **Kini** untuk adegan rekonstruksi; lampau hanya untuk latar yang mundur dan kilas balik |
 | **Unit bab** | Tema/waktu ("Sang ibu dan stasiun riset", "Apa kata penyelidik") — sering dibuka dengan penjelas | **Adegan** (tempat+waktu+tindakan) — dibuka dengan aksi atau indra |
@@ -20,7 +20,7 @@ Tanda: **[T]** = target rancangan, belum diukur pada kanal nyata. Data terukur d
 | **Sensorik** | Secukupnya, satu detail per bab | Inti: ≥1 indra konkret per adegan; dari palet terdokumentasi dulu |
 | **Penutup** | Refleksi berbasis fakta + konteks lanjutan + objek loop | Gambar akhir/aksi kecil di titik yang sama dengan cold open (loop adegan) |
 | **Label** | Sumber di deskripsi | "Rekonstruksi dramatis berdasarkan kesaksian/sumber" di layar + deskripsi |
-| **Visual yang dituju** | Peta, arsip, diagram, kartu data | Rekonstruksi stilistik, siluet, close-up benda (tanpa wajah bila orang nyata) |
+| **Visual yang dituju** | Peta, arsip, diagram **yang diperagakan bergerak**, artefak asli. Kartu teks statis adalah jalan terakhir, bukan bawaan (perbaikan C2/A1-A3, 2026-12-03) | Rekonstruksi stilistik, siluet, close-up benda (tanpa wajah bila orang nyata) |
 
 ## 2. Resep struktur
 
@@ -31,6 +31,7 @@ Tanda: **[T]** = target rancangan, belum diukur pada kanal nyata. Data terukur d
 4. **Bab 3 Titik perdebatan**: konflik antar sumber dinyatakan terbuka; apa yang diketahui vs tak diketahui.
 5. **Bab 4 Dampak/penyelidikan**: laporan resmi, konsekuensi.
 6. **Penutup**: refleksi faktual + objek loop. Jembatan antar bab berupa pertanyaan/taruhan yang dijawab bab berikutnya.
+7. **Kait ulang (re-hook)** (perbaikan C2/A1-A3, 2026-12-03): pertanyaan/taruhan baru (`kait=PERTANYAAN`, boleh di tengah bab) minimal tiap ±90 dtk waktu ucap [T]. `naskah_cek.py ukur` melaporkan `jarak_loop_maks` (kata dan dtk) antar baris bertag `kait=` CLIFF/PERTANYAAN.
 
 ### 2.2 DRAMATIS (mid-form 5–7 mnt)
 1. **Cold open** (adegan puncak, kala kini).
@@ -83,5 +84,5 @@ Satu naskah tunggal diperiksa lewat pita modenya sendiri (`ukur --mode DOKUMENTE
 ## 6. Kesalahan umum
 - Mengganti "ia membuka mata" dengan "ia telah membuka mata" lalu menyebutnya mode berbeda — itu hanya kala. Ukur K2, K5, K6 untuk mendeteksi.
 - DRAMATIS yang menumpuk atribusi di tiap kalimat sehingga adegan tak bernapas: pindahkan sumber ke label layar dan deskripsi.
-- DOKUMENTER yang membuka dengan adegan: itu cold open, bukan hook dokumenter.
+- DOKUMENTER yang membuka dengan adegan **kala kini rekaan** adalah cold open. Hasil-dulu lampau yang bersumber adalah hook dokumenter yang sah (perbaikan C2/A1-A3, 2026-12-03).
 - Menambah "rekon" demi panjang: dilarang (SKILL §3.2).

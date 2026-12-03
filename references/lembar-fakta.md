@@ -27,7 +27,7 @@ Dua sumber **independen** bila: (a) tidak saling menyalin atau menerjemahkan; (b
 
 ## 4. Konflik antar sumber (angka **dan peristiwa**)
 Konflik mencakup: angka, tanggal, urutan, siapa pelaku, di mana, mengapa, bagaimana. Prosedur:
-1. Catat di **tabel konflik**: butir · sumber A berkata · sumber B berkata · tingkat tiap sumber.
+1. Catat di **tabel konflik**: butir · sumber A berkata · sumber B berkata · tingkat tiap sumber. ID butir konflik berformat `KF<nn>` (KF01, KF02, …); sebelumnya `K#`, diganti agar tidak bertabrakan dengan metrik mode K1–K8 (script-forge) dan kasus K1–K9 clipper-ultimate (perbaikan C1/A2, 2026-12-03). ID ini **internal**: tidak pernah tampil ke penonton (SKILL §11 butir 14).
 2. Putuskan perlakuan, berurutan: **(a)** satu sumber tingkat 1 jelas menjadi penentu dan alasannya tertulis → pakai itu, atribusikan; **(b)** kisaran/kualitatif ("hari kesembilan atau kesepuluh"); **(c)** atribusi per sumber ("sumber A menyebut…, sumber B menyebut…") — di DOKUMENTER ini justru bahan titik perdebatan; **(d)** buang dari naskah.
 3. Konflik peristiwa yang menentukan tuduhan: **jangan** memilih; (c) atau (d).
 4. Jangan menjumlah/menyederhanakan diam-diam (rata-rata dua angka berbeda = fabrikasi).
@@ -58,11 +58,11 @@ Disusun: <tanggal> · Bahasa naskah: ID|EN · Mode: DOKUMENTER|DRAMATIS · Duras
 | # | Fakta (satu klaim) | Sumber 1 | Sumber 2 | Status |
 | F1 | … | KODE | KODE | 2 sumber |
 | F2 | … | KODE | — | SATU SUMBER — rumusan berjarak |
-| F3 | (angka/peristiwa bertentangan) | KODE | KODE | KONFLIK → K3 |
+| F3 | (angka/peristiwa bertentangan) | KODE | KODE | KONFLIK → KF03 |
 ## Fakta konteks (untuk segmen penjelas DOKUMENTER)
 | # | Konteks/mekanisme | Sumber | Status |
 ## Tabel konflik
-| K# | Butir | Sumber A | Sumber B | Perlakuan di naskah |
+| KF# | Butir | Sumber A | Sumber B | Perlakuan di naskah |
 ## Palet sensorik (DRAMATIS)
 | P# | Detail indra (dari tokoh/saksi) | Sumber | Status |
 ## Zona rekonstruksi (BUKAN FAKTA — lapis 1–2 saja)

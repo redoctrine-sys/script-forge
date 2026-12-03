@@ -15,9 +15,9 @@ Catatan mode: DRAMATIS memendekkan kalimat adegan puncak 30–40% dari pita regi
 ### 1.1 FORMAL
 - **Kata ganti:** tanpa "kamu/lo"; penonton hampir tidak disapa. "Kita" jarang. Tokoh: nama atau "ia/dia". Orang kedua hanya bila hook "Bayangkan…" dipilih (maks sekali).
 - **Slang:** 0. Istilah teknis boleh, didefinisikan sekali di kemunculan pertama dalam klausa.
-- **Kalimat:** rata-rata 14–20 kata **[T]**; baris naskah ≤ ~25 kata; fragmen maks 1 per 3 menit, hanya untuk penekanan.
+- **Kalimat:** rata-rata 14–20 kata **[T]**; baris naskah ≤ ~25 kata; fragmen penekan ≥1 per bab di titik puncak; 8–18% kalimat [T]; plafon tetap ≤1/3 kalimat per segmen (SKILL §6.2) (perbaikan C2/A1-A3, 2026-12-03).
 - **Tempo:** 2,2–2,3 kata/dtk **[T]** (ID acuan terukur satu narator: 2,32).
-- **Hook:** DOKUMENTER: fakta anomali (angka, tempat, tanggal) + pertanyaan + janji. DRAMATIS: cold open tenang, kalimat pendek, tanpa seru.
+- **Hook:** DOKUMENTER: fakta anomali (angka, tempat, tanggal) + pertanyaan + janji, atau hasil-dulu lampau bersumber + pertanyaan "bagaimana" (perbaikan C2/A1-A3, 2026-12-03). DRAMATIS: cold open tenang, kalimat pendek, tanpa seru.
 - **Pola atribusi:** "Menurut laporan penyelidik, …", "Dalam memoarnya, ia menulis bahwa…", "Dua catatan berbeda pada angka ini."
 - **Contoh:** "Pada 24 Desember 1971, sebuah pesawat pecah di udara di atas hutan Peru. Dari sembilan puluh dua orang di dalamnya, satu yang hidup." / "Penyelidik Peru menyimpulkan bahwa penerbangan itu sengaja memasuki cuaca berbahaya."
 - **Cocok TTS:** sangat baik.

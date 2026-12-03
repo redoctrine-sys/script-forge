@@ -3,11 +3,11 @@ name: script-forge
 description: Menulis naskah narasi YouTube (voice-over / TTS, kanal faceless) dalam Bahasa Indonesia atau Inggris, dari riset sampai naskah bersih siap TTS. Memutuskan tiga sumbu di depan — JENIS (fakta, fiksi murni, fiksi berbasis nyata), MODE TUTUR untuk fakta (dokumenter vs dramatis, berbeda secara struktur, bukan cuma gaya bahasa), dan REGISTER (formal, semi-santai, santai) — lalu membangun lembar fakta atau story bible, menulis hook, bab, dan baris, dan mengunci lewat gerbang terukur. Mengkonsumsi clip-on style seri Video Creator Clip-On Style bila terpasang (§1.5): target struktur dan angka clip-on menjadi target penulisan, dengan aturan konflik yang tegas. Gunakan saat diminta menulis script YouTube, narasi, voice over, dokumenter, storytelling, kisah nyata, cerita horor/fiksi, naskah Shorts, atau memperbaiki/mengubah gaya naskah yang sudah ada.
 ---
 
-# Script Forge (v2.2.1)
+# Script Forge (v2.3.0)
 
 Skill ini membentuk **naskah**: dokumen terkunci berisi header keputusan, peta beat, tabel baris, dan **naskah bersih untuk TTS**. Ia tidak memproduksi suara, gambar, atau video — keluarannya menjadi masukan skill produksi (§9). Skill ini **mandiri**: tidak membutuhkan skill atau berkas lain untuk dijalankan; rujukan ke skill lain di §9 bersifat opsional.
 
-Doktrin dasar (aturan keras fakta, register sebelum diksi, gerbang humanize, emosi campuran dominan/bocor, ritme terukur, gerbang persetujuan user) diwarisi dari v1.0.0, yang asalnya tahap naskah sebuah skill produksi stickman. Penambahan v2: tiga sumbu, prosedur riset, mode tutur yang berbeda struktur, jalur fiksi, etika/kebijakan, anggaran panjang, naskah bersih TTS, dukungan Inggris, dan skrip ukur (`scripts/naskah_cek.py`). Penambahan v2.1.0 (2026-12-02): sumbu tempel **CLIP-ON STYLE** (§1.5) — skill ini mengkonsumsi target struktur dan angka dari clip-on seri Video Creator Clip-On Style yang terpasang, di bawah aturan konflik yang tegas. Perapian v2.1.1 (2026-12-02): berkas `VERSION` dan riwayat README diselaraskan dengan versi skill (pada rilis v2.1.0 keduanya tertinggal di 2.0.0).
+Doktrin dasar (aturan keras fakta, register sebelum diksi, gerbang humanize, emosi campuran dominan/bocor, ritme terukur, gerbang persetujuan user) diwarisi dari v1.0.0, yang asalnya tahap naskah sebuah skill produksi stickman. Penambahan v2: tiga sumbu, prosedur riset, mode tutur yang berbeda struktur, jalur fiksi, etika/kebijakan, anggaran panjang, naskah bersih TTS, dukungan Inggris, dan skrip ukur (`scripts/naskah_cek.py`). Penambahan v2.1.0 (2026-12-02): sumbu tempel **CLIP-ON STYLE** (§1.5) — skill ini mengkonsumsi target struktur dan angka dari clip-on seri Video Creator Clip-On Style yang terpasang, di bawah aturan konflik yang tegas. Perapian v2.1.1 (2026-12-02): berkas `VERSION` dan riwayat README diselaraskan dengan versi skill (pada rilis v2.1.0 keduanya tertinggal di 2.0.0). Penambahan v2.2.0 (2026-12-02): **standar lintas skill kanonik** (`references/standar-lintas-skill.md` — peta loudness, dua arti "42 karakter", peta gerbang, glosarium tabrakan istilah), **titik masuk laporan analisis** di §9 + kolom header `Referensi analisis:` (§1.4), dan **contoh naskah lengkap** (`examples/naskah-lentera-terakhir.md`) yang lolos gerbang dan terbaca konverter clipper. Perbaikan v2.3.0 (2026-12-03, review Opus + kritik gabungan tiga kacamata): ruang nama konflik `KF<nn>` + larangan ID internal di teks penonton + lint `bocor-internal` (C1); hook hasil-dulu DOKUMENTER, re-hook ±90 dtk + metrik `jarak_loop_maks`, fragmen penekan FORMAL, visual bergerak sebagai tujuan (C2); tag Niat visual `[beat=…; bunyi=…]` (C4); tempo tertambat pada vo-manifest `produksi-vo` + butir §7.1 `tempo-asumsi` (C5); `rancangan-router-kasus.md` dipindah ke `riset-naskah/` (C9/EC-2). Rincian: `workspace/perbaikan-skill-opus-20261203.md`.
 
 Empat prinsip yang mengikat seluruh skill:
 
@@ -78,6 +78,7 @@ JENIS: FAKTA | FIKSI-MURNI | FIKSI-BERBASIS-NYATA
 MODE TUTUR: DOKUMENTER | DRAMATIS | — (fiksi)      REGISTER: formal | semi-santai | santai   BAHASA: ID | EN
 Format target: shorts | segmen (1–5 mnt) | mid-form (5–10 mnt) | panjang (10–20 mnt)
 Durasi target: <mnt> · Anggaran kata: <n> (tempo <x> kata/dtk [asal tempo]; jeda +<y>%)
+  # Tempo = pace terukur suara narator terkunci (dari vo-manifest produksi sebelumnya, ≥20 unit; skill produksi-vo). 2,3 hanya bila suara belum pernah diukur, dan gerbang §7.1 menandainya `tempo-asumsi`. (perbaikan C5/A7, 2026-12-03)
 Diksi: kata ganti …; slang …; kalimat …; hindari …
 POV/kala: <mis. orang ketiga jarak, lampau | orang ketiga dekat, kini | orang pertama, lampau>
 Hook: <pertanyaan | cold open | pengakuan | …> (§4)
@@ -104,7 +105,7 @@ Selain tiga sumbu, sebuah produksi boleh memasang **satu clip-on style** dari se
 
 **Kelas bukti mengatur apa yang boleh menjadi target** (kelas dinyatakan di tiap clip-on): **TERUKUR / CAMPURAN** — angka boleh menjadi target penulisan dan dibandingkan di `## Hasil gerbang` (deviasi dicatat dengan alasan). **KESAN** — hanya pola kualitatif (struktur, teknik, tells) yang boleh dipakai; **angka kanal KESAN dilarang menjadi target**, dan slot `[BELUM TERUKUR]` pada clip-on tetap kosong di naskah ini — jangan diisi dari kesan.
 
-**Aturan konflik (urutan menang):** aturan fakta (§1.1, §2) → gerbang persetujuan user (§7.4) → keputusan JENIS/MODE TUTUR/REGISTER skill ini (§1.1–1.3) → clip-on. Clip-on **tidak pernah** mengubah fakta, menambah bahan, atau memutuskan mode/register menggantikan §1; bila sebuah clip-on menyiratkan mode atau register tertentu, catat sebagai **usulan** di header — keputusan tetap lewat proses §1. Target clip-on berstatus **[T]** sampai sebuah produksi yang memakainya lolos gerbang dan angkanya dibandingkan.
+**Aturan konflik (urutan menang):** aturan fakta (§1.1, §2) → gerbang persetujuan user (§7.4) → keputusan JENIS/MODE TUTUR/REGISTER skill ini (§1.1–1.3) → clip-on. Clip-on **tidak pernah** mengubah fakta, menambah bahan, atau memutuskan mode/register menggantikan §1; bila sebuah clip-on menyiratkan mode atau register tertentu, catat sebagai **usulan** di header — keputusan tetap lewat proses §1. Bila clip-on menuntut WPM yang berbeda dari pace suara, keputusannya adalah mengubah `speed` TTS di `produksi-vo`, bukan menambah/mengurangi kata (perbaikan C5/A7, 2026-12-03). Target clip-on berstatus **[T]** sampai sebuah produksi yang memakainya lolos gerbang dan angkanya dibandingkan.
 
 ## 2. Gerbang masuk: lembar fakta (FAKTA) atau story bible (FIKSI)
 
@@ -124,7 +125,7 @@ Gerbang masuk lolos bila: setiap fakta ≥2 sumber independen atau bertanda SATU
 
 ### 3.1 Anggaran kata
 
-`kata = durasi_dtk × tempo × (1 − jeda)`; tempo acuan **ID 2,3 kata/dtk** (terukur pada satu narator TTS di proyek sebelumnya: 0,431 dtk/kata) dan **EN ±2,5 kata/dtk (150 wpm) [T]**; jeda dirancang +10–15% (`[HENING]`, napas antar bab). Suara lain: **ukur** dari rekaman jadi (Σ durasi bicara ÷ Σ kata, ≥20 baris) dan hitung ulang; sebelum rekaman, pakai acuan dan catat asalnya di header. Suara TTS yang dilambatkan (−5%) memotong kata ±5%.
+`kata = durasi_dtk × tempo × (1 − jeda)`; **Tempo = pace terukur suara narator terkunci** (dari vo-manifest produksi sebelumnya, ≥20 unit; skill `produksi-vo`); 2,3 hanya bila suara belum pernah diukur, dan gerbang §7.1 menandainya `tempo-asumsi` (perbaikan C5/A7, 2026-12-03). Tempo acuan **ID 2,3 kata/dtk** (terukur pada satu narator TTS di proyek sebelumnya: 0,431 dtk/kata) dan **EN ±2,5 kata/dtk (150 wpm) [T]**; jeda dirancang +10–15% (`[HENING]`, napas antar bab). Suara lain: **ukur** dari rekaman jadi (Σ durasi bicara ÷ Σ kata, ≥20 baris) dan hitung ulang; sebelum rekaman, pakai acuan dan catat asalnya di header. Suara TTS yang dilambatkan (−5%) memotong kata ±5%.
 
 | Format | Durasi | Kata ID / EN (jeda 12%) | Struktur | Fakta berumus minimum* |
 |---|---|---|---|---|
@@ -157,7 +158,7 @@ Hook = **15 detik pertama** (≈35 kata ID / ≈38 EN) memuat (a) subjek dan (b)
 
 ### 4.2 Hook per mode
 
-- **DOKUMENTER → pertanyaan/taruhan.** Satu fakta anomali konkret (angka+tempat+waktu) → pertanyaan yang belum dijawab → janji ruang lingkup. Tanpa adegan imajinatif. Contoh bentuk: *"Dari sembilan puluh dua orang di pesawat itu, satu yang hidup. Bagaimana?"*
+- **DOKUMENTER → pertanyaan/taruhan, atau hasil-dulu.** Satu fakta anomali konkret (angka+tempat+waktu) → pertanyaan yang belum dijawab → janji ruang lingkup. Hasil-dulu: 1–3 baris hasil/akibat terdokumentasi dalam kala lampau, lalu pertanyaan "bagaimana". Tanpa adegan kala kini rekaan (itu cold open) (perbaikan C2/A1-A3, 2026-12-03). Contoh bentuk: *"Dari sembilan puluh dua orang di pesawat itu, satu yang hidup. Bagaimana?"*
 - **DRAMATIS → cold open.** 2–5 baris adegan puncak, kala kini, langsung ke aksi/indra; dipotong tepat sebelum jawaban; lalu **putar balik** (penanda eksplisit: judul/kartu + satu kalimat "sehari sebelumnya"/"Untuk memahami…") dan baris janji.
 - **FIKSI:** pengakuan + identitas minimal + anomali pertama (orang pertama), atau cold open adegan (orang ketiga). Disclaimer FIKSI-BERBASIS-NYATA di 15 dtk pertama (§1.1) — pendek, tidak mengubah tensi.
 - **"Bayangkan…" / "Imagine…"** (orang kedua imersif) adalah **satu pilihan** untuk mode apa pun, bukan kewajiban dan **bukan** default; pakai sekali per video; jangan untuk korban yang masih hidup bila terdengar menjadikan penderitaan hiburan.
@@ -222,7 +223,7 @@ Baris membawa catatan sutradara dengan kosakata tetap: `emosi-batin · suasana �
 ### 6.6 Tag baris (mesin-bacaan, di awal kolom catatan)
 
 Format: `[jenis=…; kala=…; kait=…; putar=ya; rekon=…; jelaskan=ya; jeda=…]`.
-`jenis`: ADEGAN · EKSPOSISI · ATRIBUSI · KUTIPAN · JEMBATAN · DISCLAIMER; `kala`: PRESEN · LAMPAU · NETRAL; `kait`: CLIFF · PERTANYAAN · —; `putar`: ya pada baris yang memutar balik sesudah cold open; `rekon`: LINGKUNGAN · TINDAKAN (lapis 1–2, tak bersumber) · BATIN-SENDIRI (lapis 3, bersumber) — hanya DRAMATIS, dan hanya untuk detail yang **bukan** fakta bersumber (fakta bersumber tidak diberi `rekon`); `jelaskan`: ya (baris yang menjelaskan mekanisme/sebab); `jeda`: detik sesudah baris. Tag dihitung `scripts/naskah_cek.py ukur`. Tag adalah penilaian penulis dan bisa ditinjau user; metrik bebas-tag (atribusi, sensorik, tumpang-tindih 5-gram, jumlah baris D) dilaporkan berdampingan agar tag tidak menjadi satu-satunya bukti.
+`jenis`: ADEGAN · EKSPOSISI · ATRIBUSI · KUTIPAN · JEMBATAN · DISCLAIMER; `kala`: PRESEN · LAMPAU · NETRAL; `kait`: CLIFF · PERTANYAAN · — (DOKUMENTER: kait ulang `PERTANYAAN` minimal tiap ±90 dtk waktu ucap [T], boleh di tengah bab (perbaikan C2/A1-A3, 2026-12-03)); `putar`: ya pada baris yang memutar balik sesudah cold open; `rekon`: LINGKUNGAN · TINDAKAN (lapis 1–2, tak bersumber) · BATIN-SENDIRI (lapis 3, bersumber) — hanya DRAMATIS, dan hanya untuk detail yang **bukan** fakta bersumber (fakta bersumber tidak diberi `rekon`); `jelaskan`: ya (baris yang menjelaskan mekanisme/sebab); `jeda`: detik sesudah baris. Tag dihitung `scripts/naskah_cek.py ukur`. Tag adalah penilaian penulis dan bisa ditinjau user; metrik bebas-tag (atribusi, sensorik, tumpang-tindih 5-gram, jumlah baris D) dilaporkan berdampingan agar tag tidak menjadi satu-satunya bukti.
 
 ## 7. Gerbang kualitas
 
@@ -234,7 +235,8 @@ Format: `[jenis=…; kala=…; kait=…; putar=ya; rekon=…; jelaskan=ya; jeda=
 - [ ] **Register konsisten**; register break 0 atau 1 di puncak.
 - [ ] **Mode terpenuhi** (§7.3): metrik mode di dalam pita masing-masing.
 - [ ] **Humanize** (§7.2) lulus uji baca-keras (dilakukan manusia/ASR; agen menandai TIDAK TERUKUR bila tak bisa).
-- [ ] **Ritme**: total kata cocok durasi target ±10% pada tempo §3.1; panjang kalimat dalam pita register; ≥1 fragmen per segmen di pukulan/penutup.
+- [ ] **Ritme**: total kata cocok durasi target ±10% pada tempo §3.1; panjang kalimat dalam pita register; ≥1 fragmen per segmen di pukulan/penutup (FORMAL: ≥1 fragmen penekan per bab di titik puncak, 8–18% kalimat [T], plafon ≤1/3 kalimat per segmen (perbaikan C2/A1-A3, 2026-12-03)).
+- [ ] **Tempo tertambat**: tempo header = pace terukur suara narator terkunci (vo-manifest, ≥20 unit; skill `produksi-vo`). Bila belum pernah diukur dan 2,3 dipakai, butir ini ditandai **`tempo-asumsi`** di `## Hasil gerbang` — lolos bersyarat, dan G-SCRIPT-IN/produksi-vo wajib mengukur ulang sebelum timing dikunci (perbaikan C5/A7, 2026-12-03).
 - [ ] **Granularitas**: semua baris ≤ ~25 kata dan ≤2 kalimat (lint menandai keduanya).
 - [ ] **Peta beat, setup→payoff, kurva tekanan** lengkap (kecuali jalur ringan).
 - [ ] **Nuansa terisi** untuk baris puncak; 0 kalimat menamai emosi sebagai kesimpulan.
@@ -291,11 +293,11 @@ Susunan berkas (urutan dan judul bagian). Contoh lengkap yang lolos gerbang dan 
 |---|---|---|---|---|---|---|---|
 | S01 | 1 | "Dua puluh jam sesudah langit…" | [jenis=ADEGAN; kala=PRESEN; kait=—; jeda=1] dominan: tenang-berat | foto arsip dermaga, zoom pelan | F1 | 9 | 3,9 |
 
-   ID narasi `S<nn>`, dialog `D<nn>`, berurutan; dipakai semua tahap hilir. `Est. dtk = kata × tempo` (jeda tertulis dan napas antar bab ±1,5 dtk dihitung terpisah di kaki tabel: total kata, total dtk, +jeda, deviasi dari target). Niat visual wajib untuk dokumenter/faceless; untuk FIKSI boleh ringkas.
+   ID narasi `S<nn>`, dialog `D<nn>`, berurutan; dipakai semua tahap hilir. `Est. dtk = kata × tempo` (jeda tertulis dan napas antar bab ±1,5 dtk dihitung terpisah di kaki tabel: total kata, total dtk, +jeda, deviasi dari target). Niat visual wajib untuk dokumenter/faceless; untuk FIKSI boleh ringkas. **Tag opsional di awal sel Niat visual** (perbaikan C4/A6, 2026-12-03; usulan SF-6): `[beat=LOKASI|PERJALANAN|DATA|RANGKAIAN|ADEGAN|TOKOH|DOKUMEN; bunyi=<peristiwa bunyi konkret atau —>] <deskripsi>`. `bunyi=` dibaca pencipta-bgm-sfx sebagai kandidat cue, sehingga peristiwa bunyi naskah tidak hilang. `beat=` adalah usulan jenis beat untuk story-and-shots, sedangkan planner tetap yang memutuskan. Nama kolom tidak berubah, jadi konverter tidak terdampak.
 4. `## Tabel setup → payoff`; `## Tabel momen dialog` (bila berdialog; `references/dialog-subtitle-kartu.md`).
 5. **`## Naskah bersih untuk TTS`** — **wajib**, satu baris per ID, format `S01 | teks persis kolom narasi`. Tanpa arahan panggung, tanpa `[HENING]`, tanpa tanda kurung penonton; judul bab sebagai baris `### Bab n` (diabaikan pembaca ID). Jeda hidup di tag `jeda=` pada tabel. Teks **identik** dengan kolom narasi.
 6. `## Daftar pelafalan` — terpisah: nama, angka, istilah asing, singkatan → ejaan-ucap + bahasa asal (hanya untuk input TTS; naskah dan subtitle tetap ejaan benar).
-7. `## Label dan deskripsi` — kartu layar (rekonstruksi/fiksi/disclaimer), teks deskripsi (sumber, label AI, disclaimer), daftar bab dengan penanda waktu, judul alternatif.
+7. `## Label dan deskripsi` — kartu layar (rekonstruksi/fiksi/disclaimer), teks deskripsi (sumber, label AI, disclaimer), daftar bab dengan penanda waktu, judul alternatif. **Semua isinya teks tampil: bebas ID internal dan istilah kerja (§11 butir 14; dicek lint `bocor-internal`)** (perbaikan C1/A2, 2026-12-03).
 8. `## Hasil gerbang` — tanggal, cek §7.1, metrik `ukur`, deviasi beralasan, 2 varian hook tak terpilih, status.
 
 ## 11. Yang dilarang
@@ -313,3 +315,4 @@ Susunan berkas (urutan dan judul bagian). Contoh lengkap yang lolos gerbang dan 
 11. Mencampur register tanpa alasan cerita atau lebih dari satu break; arahan panggung, penanda penutur, atau ejaan fonetis di teks baris.
 12. Meloloskan gerbang dengan butir menggantung tanpa mencatatnya di `## Hasil gerbang`.
 13. Memakai angka clip-on kelas KESAN sebagai target penulisan, atau membiarkan clip-on mengubah fakta, menambah bahan, atau memutuskan JENIS/MODE TUTUR/REGISTER menggantikan §1 (§1.5).
+14. Teks yang tampil ke penonton (kartu, label layar, keterangan, judul bab, deskripsi, thumbnail) tidak pernah memuat ID internal (`S/D/F/KF/SH/C-nn`, `K1–K9`) atau istilah kerja (frasa `konflik terbuka`/`tabel konflik`/`perlakuan konflik`, `celah terbuka`/`celah riset`, `lembar fakta`, `rakitan`, `rekon`, `[T]`; kata umum "konflik"/"celah" dalam narasi tetap sah). ID boleh hidup di metadata, bukan di teks tampil; `naskah_cek.py lint` kategori `bocor-internal` memindainya (perbaikan C1/A2, 2026-12-03).

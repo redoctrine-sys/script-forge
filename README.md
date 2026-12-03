@@ -26,7 +26,6 @@ needed) and has no dependency on any other skill.
 - `references/fiksi.md` — story-bible template, FIKSI-MURNI, FIKSI-BERBASIS-NYATA rules and disclaimers.
 - `references/etika-kebijakan.md` — real tragedies, living survivors, AI disclosure, inauthentic content, labels (policy summary dated 2026-11-30).
 - `references/dialog-subtitle-kartu.md` — dialogue moment table, dominant/leaking emotion, subtitle speaker tags, text cards (moved from v1).
-- `references/rancangan-router-kasus.md` — case-router design document (proposal; not live).
 - `scripts/naskah_cek.py` — stdlib-only `lint` (word-boundary, ID/EN), `ukur` (words, sentences, tags, duration) and `kontras` (A-vs-B mode contrast incl. 5-gram overlap).
 
 ## Output contract (for clipper-ultimate and other consumers)
@@ -39,6 +38,7 @@ sentences, ≤ ~25 words. Machine tags live at the start of the `Catatan sutrada
 
 ## Version history
 
+- **2.3.0** (2026-12-03) — internal-ID hygiene and documentary narration rules, from an Opus-led fix round against a combined three-lens critique of the family's productions: conflict IDs move to the `KF<nn>` namespace (the old `K#` collided with clipper K-labels) and internal IDs / working terms are banned from viewer-facing text, enforced by a new `bocor-internal` lint in `naskah_cek.py` (exemptions via the `bocor-ok` marker); card source IDs are recorded in metadata, not in displayed text. Documentary mode gains result-first hooks from legitimately sourced past outcomes, ±90 s re-hooks [T], and a reported-only `jarak_loop_maks` metric in `ukur`; FORMAL register gains a press-fragment rule (≥1 per chapter, 8–18% [T]); visual-intent cells accept `[beat=…; bunyi=…]` sound tags; script tempo is anchored to the measured pace of the locked narrator via the `produksi-vo` VO manifest, with a §7.1 `tempo-asumsi` item for unmeasured assumptions. The case-router design document moves out of the skill (to a research folder); it was a proposal, never a live rule.
 - **2.2.1** (2026-12-02) — canonical rename: the skill's folder and frontmatter name are now `script-forge` (previously the live folder was `pembentuk-naskah` while the repo used `script-forge`); the old name "Pembentuk Naskah" remains only in dated historical entries below. No rule changes.
 - **2.2.0** (2026-12-02) — cross-skill joints: canonical cross-skill standard (`references/standar-lintas-skill.md` — loudness map, the two meanings of "42 characters", the shared script-lock gate map, a glossary of colliding terms); analyzer reports (video-analyzer playbooks, script-analyzer findings, audio-analyzer recipes) gain an intake point as writing material subordinate to the fact sheet (§9), recorded via a new `Referensi analisis:` header field (§1.4); a complete worked example script ships in `examples/` and is verified readable by the clipper converter.
 - **2.1.1** (2026-12-02) — release hygiene: `VERSION` file and this history aligned with the skill version (both were left at 2.0.0 in the 2.1.0 release). No rule changes.

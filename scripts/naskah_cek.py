@@ -6,6 +6,9 @@ Subperintah:
   ukur     <naskah.md> [--bahasa id|en] [--tempo N] [--mode DOKUMENTER|DRAMATIS]
   kontras  <A.md> <B.md> [--bahasa id|en]          uji kontras mode (SKILL §7.3, references/mode-tutur.md §4)
   --tampilkan-daftar  (global) cetak daftar kata lint
+Kategori `bocor-internal` (perbaikan C1/A2, 2026-12-03): lint juga memindai teks yang tampil ke penonton
+(`## Label dan deskripsi` + teks kartu/label/judul di kolom Niat visual) terhadap ID internal dan istilah kerja.
+Pengecualian sah (nama diri yang kebetulan cocok pola): tulis `bocor-ok` di baris yang sama beserta alasannya.
 
 Hanya stdlib. Membaca tabel baris (kolom `ID | Bab | Narasi / Dialog | Catatan sutradara | ...`)
 dan bagian `## Naskah bersih untuk TTS` (baris `S01 | teks`). Header dan tabel lain tidak dilint.
@@ -59,6 +62,46 @@ SENSORIK = {
 TANGGAL = r"\b(1[89]\d\d|20\d\d)\b|\b\d{1,2} (?:Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\b|" \
           r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}\b|\b\d{1,2} (?:January|December)\b|" \
           r"\b(?:January|December) (?:third|twenty-fourth)\b"
+
+
+# bocor-internal (perbaikan C1/A2, 2026-12-03): ID internal & istilah kerja tidak boleh tampil ke penonton.
+BOCOR_KODE = re.compile(r"\b(?:S|D|F|KF|SH|C)-?\d{1,3}\b|\bK[1-9]\b|\[T\]|\bTODO\b")
+BOCOR_KATA = re.compile(r"\b(?:konflik terbuka|tabel konflik|perlakuan konflik|celah terbuka|celah riset|lembar fakta|rakitan|rekon)\b", re.I)  # frasa kerja, bukan kata umum "konflik"/"celah" (koreksi review Opus C1)
+VISUAL_PENANDA = re.compile(r"(?:kartu|label|teks layar|judul|keterangan|caption|lower-third)\b[^:\"“]*[:\"“]?(.*)$", re.I)
+
+
+def bocor_internal(path):
+    """Pindai bagian yang tampil ke penonton; kembalikan list (no_baris, sumber, pola, cuplikan)."""
+    lines = read(path)
+    hits, in_label, cols = [], False, None
+    for no, ln in enumerate(lines, 1):
+        s = ln.strip()
+        if s.startswith("## "):
+            in_label = s.lower().startswith("## label dan deskripsi")
+            cols = None
+            continue
+        targets = []
+        if in_label:
+            targets.append(("label/deskripsi", s))
+        elif s.startswith("|"):
+            cells = split_row(s)
+            if cells and cells[0] == "ID" and "Niat visual" in cells:
+                cols = cells.index("Niat visual")
+            elif cols is not None and cells and ID_RE.match(cells[0]) and cols < len(cells):
+                cell = cells[cols]
+                parts = re.findall(r"[\"“]([^\"”]+)[\"”]", cell)
+                m = VISUAL_PENANDA.search(cell)
+                if m:
+                    parts.append(m.group(1))
+                targets += [("niat visual", t) for t in parts]
+        if "bocor-ok" in s:
+            continue
+        for src, t in targets:
+            for rx in (BOCOR_KODE, BOCOR_KATA):
+                for m in rx.finditer(t):
+                    if not any(h[0] == no and h[2] == m.group(0) for h in hits):
+                        hits.append((no, src, m.group(0), t.strip()[:80]))
+    return hits
 
 
 def read(path):
@@ -157,6 +200,13 @@ def metrics(path, bahasa, tempo):
     first3 = narr[:3]
     cold = (len(first3) == 3 and all(tag(r, "jenis") == "ADEGAN" and tag(r, "kala") == "PRESEN" for r, _ in first3)
             and any(tag(r, "putar") == "YA" for r, _ in narr[3:]))
+    # jarak_loop_maks (perbaikan C2/A1-A3, 2026-12-03): jarak terpanjang antar baris ber-kait (CLIFF/PERTANYAAN)
+    gap_max, cur = 0, 0
+    for r, t in narr:
+        cur += len(words(t))
+        if tag(r, "kait") in ("CLIFF", "PERTANYAAN"):
+            gap_max, cur = max(gap_max, cur), 0
+    gap_max = max(gap_max, cur)
     jeda = 0.0
     for r, _ in narr:
         try:
@@ -176,6 +226,7 @@ def metrics(path, bahasa, tempo):
         "durasi bicara (dtk)": dur_bicara, "jeda tertulis (dtk)": jeda, "napas antar bab (dtk)": 1.5 * max(len(babs) - 1, 0), "durasi total (mnt)": (dur_bicara + jeda + 1.5 * max(len(babs) - 1, 0)) / 60,
         "K1 kala-kini (%)": pct(n_pres), "K2 adegan (%)": pct(n_adeg), "K3 cold open": cold,
         "K4 atribusi/100 kata": 100.0 * attr / allw if allw else 0.0,
+        "jarak_loop_maks (kata)": gap_max, "jarak_loop_maks (dtk)": gap_max / tempo if tempo else 0.0,
         "K5 cliffhanger": n_cliff, "K6 penjelas (%)": pct(n_jel), "K7 baris dialog D": n_dlg,
         "info: sensorik/100 kata (leksikon [T], bebas-tag)": 100.0 * sens / allw if allw else 0.0,
         "info: tahun/tanggal/100 kata (bebas-tag)": 100.0 * tgl / allw if allw else 0.0,
@@ -220,7 +271,10 @@ def lint(path, bahasa):
     else:
         print("-\t[bagian '## Naskah bersih untuk TTS' tidak ditemukan]\t-\t-")
         found += 1
-    print(f"# temuan: {found} (ditandai untuk keputusan manusia, bukan auto-gagal)")
+    for no, src, pola, cup in bocor_internal(path):
+        print(f"baris {no}\t[bocor-internal: {src}]\t{pola}\t{cup}")
+        found += 1
+    print(f"# temuan: {found} (ditandai untuk keputusan manusia, bukan auto-gagal; bocor-internal = pelanggaran SKILL §11 butir 14)")
 
 
 def pita(m, mode):

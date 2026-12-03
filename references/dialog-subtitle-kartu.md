@@ -17,7 +17,7 @@ Format: `dominan: <emosi> · bocor: <emosi> (lewat <getar/napas/tempo>)`. Domina
 Nama singkat di awal kartu (`ANA: …`): kapital, maks 6 karakter, satu per tokoh; hanya kartu dialog; dihitung ke batas 42 karakter dan 2–7 kata per kartu; tidak pernah masuk teks TTS; di dokumen naskah ditulis di kolom penutur/ID (`D<nn>`), bukan diketik ke teks baris.
 
 ## 4. Kartu teks tanpa-suara (produksi tanpa voice)
-Kartu = **parafrase hemat** dari baris naskah, bukan salinan; satu gagasan per kartu; tunduk penuh pada aturan fakta (memendekkan boleh, menggeser makna tidak); label konteks (tempat · tanggal · nama) di luar hitungan; kutipan terdokumentasi boleh utuh dengan atribusi; tiap kartu menunjuk ID baris asal.
+Kartu = **parafrase hemat** dari baris naskah, bukan salinan; satu gagasan per kartu; tunduk penuh pada aturan fakta (memendekkan boleh, menggeser makna tidak); label konteks (tempat · tanggal · nama) di luar hitungan; kutipan terdokumentasi boleh utuh dengan atribusi; tiap kartu menunjuk ID baris asal — ID asal dicatat di **metadata kartu**, TIDAK PERNAH di teks tampil kartu (perbaikan C1/A2, 2026-12-03; SKILL §11 butir 14).
 
 ## 5. Dialog fiksi untuk TTS satu suara
 Maks 3 pembicara; satu tag per ucapan ("kata Dani"); bedakan lewat diksi, bukan ganti suara; filler dikurangi.
